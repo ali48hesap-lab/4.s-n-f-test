@@ -1,0 +1,3433 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Sosyal Bilgiler Bilgi Yarışması</title>
+    <!-- Tamamen Yerel (Offline / MEB Engeline Takılmayan) Dahili CSS -->
+    <style>
+        /* Temel Sıfırlama ve Yazı Tipi (Pardus & Windows Uyumlu Sistem Fontları) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', 'Ubuntu', 'Cantarell', 'Noto Sans', Arial, sans-serif;
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        button:disabled {
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Ana Konteyner (Akıllı Tahta ve Mobil Uyumlu) */
+        #app {
+            width: 100%;
+            max-width: 54rem; /* Akıllı tahtada rahat okunması için ideal genişlik */
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 4px solid rgba(239, 68, 68, 0.2);
+            margin: 0 auto;
+        }
+        .app-header {
+            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+            padding: 1.75rem 1.5rem;
+            text-align: center;
+            color: #ffffff;
+            position: relative;
+            overflow: hidden;
+        }
+        .header-bg-icons {
+            position: absolute;
+            top: 0.25rem;
+            left: 1rem;
+            right: 1rem;
+            display: flex;
+            justify-content: space-between;
+            opacity: 0.15;
+            font-size: 3.5rem;
+            pointer-events: none;
+        }
+        .app-title {
+            font-size: clamp(1.4rem, 3vw, 2rem);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            position: relative;
+            z-index: 1;
+        }
+        .app-subtitle {
+            color: #fecaca;
+            font-size: 0.95rem;
+            margin-top: 0.25rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+        #start-screen {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+        .welcome-box {
+            max-width: 34rem;
+            margin: 0 auto;
+        }
+        .welcome-icon {
+            width: 4rem;
+            height: 4rem;
+            background-color: #dc2626;
+            color: #ffffff;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem auto;
+            box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.3);
+            transform: rotate(3deg);
+        }
+        .welcome-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        .welcome-desc {
+            color: #475569;
+            font-size: 1rem;
+        }
+
+        /* Seçim Başlıkları ve Izgaraları */
+        .section-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .topic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            max-width: 38rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .diff-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            max-width: 38rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            max-width: 38rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        @media (max-width: 600px) {
+            .topic-grid { grid-template-columns: 1fr; }
+            .diff-grid { grid-template-columns: 1fr; }
+            .time-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* Konu, Zorluk ve Süre Butonları */
+        .select-card {
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            font-weight: 700;
+            color: #334155;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .select-card:hover {
+            transform: translateY(-2px);
+        }
+        .topic-active {
+            border-color: #dc2626 !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.15);
+        }
+        /* Aktif Zorluk Sınıfları */
+        .diff-easy-active {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #047857 !important;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);
+        }
+        .diff-normal-active {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.15);
+        }
+        .diff-hard-active {
+            border-color: #8b5cf6 !important;
+            background-color: #f5f3ff !important;
+            color: #6d28d9 !important;
+            box-shadow: 0 2px 6px rgba(139, 92, 246, 0.15);
+        }
+        .badge-pill {
+            font-size: 0.75rem;
+            padding: 0.15rem 0.65rem;
+            border-radius: 9999px;
+            font-weight: 800;
+        }
+        .pill-emerald { background-color: #d1fae5; color: #065f46; }
+        .pill-red { background-color: #fee2e2; color: #991b1b; }
+        .pill-purple { background-color: #ede9fe; color: #5b21b6; }
+        .pill-blue { background-color: #dbeafe; color: #1e40af; }
+
+        /* Aktif Süre Sınıfı */
+        .time-active {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.15);
+        }
+        .time-num {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #dc2626;
+        }
+        .time-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Başlat Butonu */
+        .btn-start {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px -5px rgba(220, 38, 38, 0.4);
+            transition: transform 0.2s ease, background 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 0 auto;
+        }
+        .btn-start:hover {
+            transform: scale(1.04);
+            background: linear-gradient(90deg, #b91c1c 0%, #991b1b 100%);
+        }
+        .btn-start:active {
+            transform: scale(0.97);
+        }
+
+        /* Yakında Gelecekler Kutusu */
+        .coming-soon-wrapper {
+            padding-top: 1.25rem;
+            border-top: 1px solid #f1f5f9;
+            max-width: 30rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .coming-soon-card {
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            gap: 0.75rem;
+        }
+        .coming-soon-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .math-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .coming-soon-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        /* 2. EKRAN: TEST EKRANI */
+        #quiz-screen {
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+        }
+        .quiz-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background-color: #f8fafc;
+            padding: 0.9rem 1.1rem;
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+        }
+        .badges-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .q-counter-badge {
+            background-color: #dc2626;
+            color: #ffffff;
+            font-weight: 800;
+            padding: 0.4rem 0.85rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+        }
+        .info-badge {
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.4rem 0.75rem;
+            border-radius: 0.75rem;
+        }
+        .cat-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 800;
+            color: #334155;
+            background-color: #ffffff;
+            padding: 0.4rem 0.9rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            font-size: 1.05rem;
+        }
+        .timer-danger {
+            color: #dc2626 !important;
+            border-color: #fca5a5 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* İlerleme Çubuğu */
+        .progress-track {
+            width: 100%;
+            background-color: #e2e8f0;
+            height: 0.75rem;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* Soru ve İpucu Alanı */
+        .question-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        @media (min-width: 640px) {
+            .question-header-top {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+        }
+        #question-text {
+            font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.55;
+        }
+        .hint-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            margin-top: 0.5rem;
+        }
+        @media (min-width: 640px) {
+            .hint-buttons { margin-top: 0; }
+        }
+        .btn-hint-50 {
+            padding: 0.5rem 0.85rem;
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: background-color 0.2s;
+        }
+        .btn-hint-50:hover:not(:disabled) { background-color: #fde68a; }
+        .btn-hint-letter {
+            padding: 0.5rem 0.85rem;
+            background-color: #f3e8ff;
+            color: #6b21a8;
+            border: 1px solid #d8b4fe;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: background-color 0.2s;
+        }
+        .btn-hint-letter:hover:not(:disabled) { background-color: #e9d5ff; }
+        .hint-disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .hint-alert {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .hint-alert-amber {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #78350f;
+        }
+        .hint-alert-purple {
+            background-color: #faf5ff;
+            border: 1px solid #e9d5ff;
+            color: #581c87;
+        }
+
+        /* Şıklar */
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            border-radius: 1rem;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #f87171;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+        }
+        .letter-badge {
+            width: 2.35rem;
+            height: 2.35rem;
+            border-radius: 0.75rem;
+            background-color: #f1f5f9;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) .letter-badge {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Şık Durumları (Elenen, Doğru, Yanlış) */
+        .opt-eliminated {
+            opacity: 0.35;
+            background-color: #f1f5f9 !important;
+            color: #94a3b8 !important;
+            text-decoration: line-through;
+        }
+        .opt-correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #064e3b !important;
+        }
+        .opt-correct .letter-badge {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+        }
+        .opt-wrong {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #7f1d1d !important;
+        }
+        .opt-wrong .letter-badge {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+        }
+        .opt-dimmed {
+            opacity: 0.6;
+        }
+
+        /* Açıklama Kutusu */
+        .feedback-box {
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            border: 2px solid;
+            font-size: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        .feedback-correct {
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+        .feedback-wrong {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+        .feedback-title {
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+            font-size: 1.05rem;
+        }
+
+        /* Alt Kontrol Butonları */
+        .quiz-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid #f1f5f9;
+        }
+        .btn-finish-early {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.6rem 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        .btn-finish-early:hover {
+            color: #dc2626;
+            background-color: #fef2f2;
+        }
+        .btn-next {
+            padding: 0.8rem 1.5rem;
+            background-color: #cbd5e1;
+            color: #64748b;
+            font-weight: 800;
+            font-size: 1rem;
+            border-radius: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .btn-next-active {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+        }
+        .btn-next-active:hover {
+            background-color: #b91c1c !important;
+            transform: scale(1.03);
+        }
+
+        /* 3. EKRAN: SONUÇ EKRANI */
+        #result-screen {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .result-trophy {
+            width: 6rem;
+            height: 6rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border: 4px solid;
+        }
+        .trophy-gold { background-color: #fef3c7; border-color: #fcd34d; }
+        .trophy-green { background-color: #d1fae5; border-color: #6ee7b7; }
+        .trophy-blue { background-color: #dbeafe; border-color: #93c5fd; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            max-width: 40rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .stat-box {
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .stat-val {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.2rem;
+        }
+        .stat-score { background-color: #f8fafc; border-color: #e2e8f0; color: #4f46e5; }
+        .stat-correct { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+        .stat-wrong { background-color: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+        .stat-empty { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
+
+        /* Hatalı Sorular Listesi */
+        .review-container {
+            text-align: left;
+            max-width: 42rem;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            max-height: 17rem;
+            overflow-y: auto;
+        }
+        .review-header {
+            font-weight: 800;
+            color: #1e293b;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .review-item {
+            background-color: #ffffff;
+            padding: 0.85rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 0.65rem;
+            font-size: 0.9rem;
+        }
+
+        /* Özel Onay Modalı */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        .modal-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            max-width: 24rem;
+            width: 100%;
+            padding: 1.75rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ana Konteyner -->
+    <div id="app">
+        
+        <!-- Üst Başlık (Header) -->
+        <header class="app-header">
+            <div class="header-bg-icons">
+                <span>☪️</span>
+                <span>⭐</span>
+            </div>
+            <h1 class="app-title" id="main-header-title">🇹🇷 4. Sınıf Sosyal ve Fen Bilgisi Testi</h1>
+            <p class="app-subtitle">4. Sınıf Dersleri Özel Bilgi Yarışması</p>
+        </header>
+
+        <!-- 1. EKRAN: GİRİŞ VE AYARLAR -->
+        <div id="start-screen">
+            <div class="welcome-box">
+                <div class="welcome-icon">🏅</div>
+                <h2 class="welcome-title">Hoş Geldin!</h2>
+                <p class="welcome-desc">
+                    Sosyal Bilgiler ve Fen Bilimleri derslerindeki konuları ne kadar iyi biliyorsun? 
+                    Aşağıdan konunu ve test süreni seçerek maceraya hemen başla!
+                </p>
+            </div>
+
+            <!-- Konu Seçimi (Sosyal Bilgiler) -->
+            <div class="section-group">
+                <h3 class="section-title">📚 Sosyal Bilgiler Konusunu Seç:</h3>
+                <div class="topic-grid" id="topic-options">
+                    <button type="button" onclick="selectTopic('milli_mucadele', this)" class="select-card topic-btn topic-active">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🇹🇷 Milli Mücadele</span>
+                        <span class="badge-pill pill-red">Kolay / Orta / Zor</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('kimlik', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🪪 Kimlik Bilgileri</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('empati', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🤝 Empati ve Saygı</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('kronoloji', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">⏳ Kronolojik Sıralama</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('aile_tarihi', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🌳 Aile Tarihi</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('milli_kultur', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🏺 Türkiye Milli Kültürü</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('yonler', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🧭 Yönler (Kuzey-Güney-Doğu-Batı)</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('dogal_beseri', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🏞️ Doğal ve Beşerî Unsurlar</span>
+                        <span class="badge-pill pill-blue">10 Soru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Sadece Milli Mücadele İçin Zorluk Seçimi -->
+            <div class="section-group" id="difficulty-section">
+                <h3 class="section-title">🎯 Milli Mücadele Zorluk Seviyesi:</h3>
+                <div class="diff-grid">
+                    <button type="button" onclick="selectDifficulty('easy', this)" class="select-card diff-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🌱 Kolay</span>
+                        <span class="badge-pill pill-emerald">10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectDifficulty('normal', this)" class="select-card diff-btn diff-normal-active">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🔥 Normal</span>
+                        <span class="badge-pill pill-red">20 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectDifficulty('hard', this)" class="select-card diff-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">👑 Zor Mod</span>
+                        <span class="badge-pill pill-purple">35 Soru + İpucu</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Fen Bilimleri Bölümü -->
+            <div class="section-group">
+                <h3 class="section-title">🔬 Fen Bilimleri Konuları:</h3>
+                <div class="topic-grid" id="fen-topic-options">
+                    <button type="button" onclick="selectTopic('donme_dolanma', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🌍 Dünya'nın Dönme ve Dolanma Hareketleri</span>
+                        <span class="badge-pill pill-emerald">Fen Bilimleri • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('kayac_maden', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🪨 Kayaçlar ve Madenler</span>
+                        <span class="badge-pill pill-emerald">Fen Bilimleri • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('fosiller', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🦴 Fosiller</span>
+                        <span class="badge-pill pill-emerald">Fen Bilimleri • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('besin_icerikleri', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🍎 Besin İçerikleri</span>
+                        <span class="badge-pill pill-emerald">Fen Bilimleri • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('alkol_sigara', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🚭 Alkol ve Sigaranın Zararları</span>
+                        <span class="badge-pill pill-emerald">Fen Bilimleri • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('kuvvet_etkileri', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🚀 Kuvvetin Etkileri (Hızlanma - Yavaşlama)</span>
+                        <span class="badge-pill pill-emerald">Fen Bilimleri • 10 Soru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Türkçe Bölümü (İlk 3 Konu) -->
+            <div class="section-group">
+                <h3 class="section-title">📖 Türkçe Konuları:</h3>
+                <div class="topic-grid" id="turkce-topic-options">
+                    <button type="button" onclick="selectTopic('sozcukte_anlam', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">🔤 Sözcükte Anlam</span>
+                        <span class="badge-pill pill-blue">Türkçe • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('cumlede_anlam', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">📝 Cümlede Anlam</span>
+                        <span class="badge-pill pill-blue">Türkçe • 10 Soru</span>
+                    </button>
+                    <button type="button" onclick="selectTopic('noktalama', this)" class="select-card topic-btn">
+                        <span style="font-size: 1.05rem; font-weight: 800;">✏️ Noktalama İşaretleri</span>
+                        <span class="badge-pill pill-blue">Türkçe • 10 Soru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Test Süresi Seçimi -->
+            <div class="section-group">
+                <h3 class="section-title">⏱️ Test Süresi Seç:</h3>
+                <div class="time-grid">
+                    <button type="button" onclick="selectTime(15, this)" class="select-card time-btn">
+                        <span class="time-num">15</span>
+                        <span class="time-label">Dakika</span>
+                    </button>
+                    <button type="button" onclick="selectTime(25, this)" class="select-card time-btn time-active">
+                        <span class="time-num">25</span>
+                        <span class="time-label">Dakika</span>
+                    </button>
+                    <button type="button" onclick="selectTime(40, this)" class="select-card time-btn">
+                        <span class="time-num">40</span>
+                        <span class="time-label">Dakika</span>
+                    </button>
+                    <button type="button" onclick="selectTime(0, this)" class="select-card time-btn">
+                        <span class="time-num">∞</span>
+                        <span class="time-label">Süresiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Başla Butonu -->
+            <div>
+                <button type="button" onclick="startQuiz()" class="btn-start">
+                    <span>Testi Başlat</span>
+                    <span>▶</span>
+                </button>
+            </div>
+
+            <!-- Yakında Gelecekler Bölümü -->
+            <div class="coming-soon-wrapper">
+                <div class="coming-soon-card">
+                    <div class="coming-soon-left">
+                        <div class="math-icon">➕</div>
+                        <div>
+                            <h4 style="font-weight: 800; color: #334155; font-size: 0.95rem;">Matematik İşlemleri</h4>
+                            <p style="font-size: 0.8rem; color: #64748b;">4. Sınıf Dört İşlem ve Problemler</p>
+                        </div>
+                    </div>
+                    <span class="coming-soon-badge">Yakında Geliyor</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. EKRAN: TEST EKRANI -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Üst Bilgi Çubuğu -->
+            <div class="quiz-top-bar">
+                <div class="badges-group">
+                    <span class="q-counter-badge">
+                        Soru <span id="current-q-num">1</span> / <span id="total-q-num">20</span>
+                    </span>
+                    <span id="diff-badge" class="info-badge">Normal Mod</span>
+                    <span id="category-badge" class="info-badge cat-badge">Genel Bilgi</span>
+                </div>
+
+                <!-- Sayaç -->
+                <div id="timer-box" class="timer-box">
+                    <span id="timer-icon">⏳</span>
+                    <span id="timer-display">25:00</span>
+                </div>
+            </div>
+
+            <!-- İlerleme Çubuğu -->
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-fill" style="width: 5%"></div>
+            </div>
+
+            <!-- Soru Metni ve Zor Mod İpuçları -->
+            <div class="question-header">
+                <div class="question-header-top">
+                    <h3 id="question-text">Soru metni buraya gelecek...</h3>
+                    
+                    <div id="hint-buttons-container" class="hint-buttons hidden">
+                        <button type="button" id="hint-50-btn" onclick="useFiftyFiftyHint()" class="btn-hint-50">
+                            <span>🌗</span>
+                            <span>2 Şık Ele</span>
+                        </button>
+                        <button type="button" id="hint-letter-btn" onclick="useFirstLetterHint()" class="btn-hint-letter">
+                            <span>🔤</span>
+                            <span>İlk Harf</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- İpucu Mesaj Kutusu -->
+                <div id="hint-box" class="hint-alert hidden">
+                    <span>💡</span>
+                    <span id="hint-text"></span>
+                </div>
+            </div>
+
+            <!-- Şıklar -->
+            <div id="options-container"></div>
+
+            <!-- Açıklama Kutusu -->
+            <div id="feedback-box" class="feedback-box hidden">
+                <span id="feedback-icon" style="font-size: 1.4rem;">!</span>
+                <div>
+                    <p id="feedback-title" class="feedback-title"></p>
+                    <p id="feedback-desc"></p>
+                </div>
+            </div>
+
+            <!-- Alt Kontrol Butonları -->
+            <div class="quiz-footer">
+                <button type="button" onclick="confirmFinishEarly()" class="btn-finish-early">
+                    🏁 Testi Bitir
+                </button>
+                <button type="button" id="next-btn" onclick="nextQuestion()" disabled class="btn-next">
+                    <span>Sonraki Soru</span>
+                    <span>➔</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. EKRAN: SONUÇ EKRANI -->
+        <div id="result-screen" class="hidden">
+            <div id="result-badge" class="result-trophy trophy-gold">🏆</div>
+
+            <div>
+                <h2 id="result-title" style="font-size: 1.75rem; font-weight: 800; color: #1e293b;">Harika İş Çıkardın!</h2>
+                <p id="result-subtitle" style="color: #475569; margin-top: 0.35rem; font-weight: 600;">Konuyu çok iyi öğrenmişsin.</p>
+            </div>
+
+            <!-- İstatistik Kartları -->
+            <div class="stats-grid">
+                <div class="stat-box stat-score">
+                    <div class="stat-label">Puan</div>
+                    <div id="score-val" class="stat-val">100</div>
+                </div>
+                <div class="stat-box stat-correct">
+                    <div class="stat-label">Doğru</div>
+                    <div id="correct-val" class="stat-val">20</div>
+                </div>
+                <div class="stat-box stat-wrong">
+                    <div class="stat-label">Yanlış</div>
+                    <div id="wrong-val" class="stat-val">0</div>
+                </div>
+                <div class="stat-box stat-empty">
+                    <div class="stat-label">Boş</div>
+                    <div id="empty-val" class="stat-val">0</div>
+                </div>
+            </div>
+
+            <!-- Yanlış Yapılan Soruları İnceleme Alanı -->
+            <div id="review-section" class="review-container hidden">
+                <h3 class="review-header">🔍 Yanlış veya Boş Bırakılan Sorular:</h3>
+                <div id="review-list"></div>
+            </div>
+
+            <!-- Yeniden Başlat Butonu -->
+            <div>
+                <button type="button" onclick="resetQuiz()" class="btn-start">
+                    <span>🔄</span>
+                    <span>Testi Tekrar Çöz</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Özel Onay Modalı -->
+        <div id="custom-modal" class="modal-backdrop hidden">
+            <div class="modal-card">
+                <div style="font-size: 2.5rem; color: #dc2626; font-weight: 800;">⚠️</div>
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #1e293b;">Testi Bitirmek İstiyor musun?</h3>
+                    <p style="color: #475569; font-size: 0.9rem; margin-top: 0.5rem;">Henüz tüm soruları çözmedin. Yine de testi bitirip sonucunu görmek ister misin?</p>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" onclick="closeModal()" class="modal-btn" style="background-color: #f1f5f9; color: #334155;">
+                        Devam Et
+                    </button>
+                    <button type="button" onclick="finishQuiz()" class="modal-btn" style="background-color: #dc2626; color: #ffffff;">
+                        Evet, Bitir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Zorluk Seviyelerine Göre Özgün Soru Havuzları
+        const questionBank = {
+            // KOLAY MOD: 10 Temel Kavram ve Olay Sorusu
+            easy: [
+                {
+                    category: "Başlangıç",
+                    q: "Mustafa Kemal Atatürk, Kurtuluş Savaşı'nı başlatmak için hangi gemi ile Samsun'a gitmiştir?",
+                    options: ["Savarona Yatı", "Bandırma Vapuru", "Nusret Mayın Gemisi", "Alemdar Gemisi"],
+                    answer: 1,
+                    explanation: "Atatürk ve silah arkadaşları 19 Mayıs 1919'da Bandırma Vapuru ile Samsun'a ulaşmıştır."
+                },
+                {
+                    category: "Milli Bayramlar",
+                    q: "Atatürk'ün Samsun'a çıkış tarihi olan 19 Mayıs günü hangi bayram olarak kutlanmaktadır?",
+                    options: ["Ulusal Egemenlik ve Çocuk Bayramı", "Cumhuriyet Bayramı", "Atatürk'ü Anma, Gençlik ve Spor Bayramı", "Zafer Bayramı"],
+                    answer: 2,
+                    explanation: "19 Mayıs, Atatürk'ü Anma, Gençlik ve Spor Bayramı olarak kutlanır."
+                },
+                {
+                    category: "TBMM",
+                    q: "23 Nisan 1920 tarihinde Ankara'da açılan ve halkın iradesini temsil eden kurumun adı nedir?",
+                    options: ["Türkiye Büyük Millet Meclisi", "Temsil Heyeti", "Saltanat Şurası", "Danıştay"],
+                    answer: 0,
+                    explanation: "23 Nisan 1920'de Türkiye Büyük Millet Meclisi (TBMM) açılmıştır."
+                },
+                {
+                    category: "Milli Marşımız",
+                    q: "İstiklal Marşı'mızın sözlerini yazan milli şairimiz kimdir?",
+                    options: ["Ziya Gökalp", "Mehmet Akif Ersoy", "Namık Kemal", "Ömer Seyfettin"],
+                    answer: 1,
+                    explanation: "İstiklal Marşı'mız Mehmet Akif Ersoy tarafından yazılmıştır."
+                },
+                {
+                    category: "Milli Marşımız",
+                    q: "İstiklal Marşı'mızın bugünkü bestesini yapan sanatçımız kimdir?",
+                    options: ["Osman Zeki Üngör", "Cemal Reşit Rey", "Adnan Saygun", "Münir Nurettin Selçuk"],
+                    answer: 0,
+                    explanation: "İstiklal Marşı'mızın bestesi Osman Zeki Üngör'e aittir."
+                },
+                {
+                    category: "Başkentimiz",
+                    q: "Milli Mücadele'nin merkezi olan ve 13 Ekim 1923'te başkent ilan edilen şehrimiz hangisidir?",
+                    options: ["İstanbul", "İzmir", "Ankara", "Konya"],
+                    answer: 2,
+                    explanation: "Ankara, güvenli konumu nedeniyle Milli Mücadele'nin merkezi ve yeni devletimizin başkenti olmuştur."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Maraş'ta düşmana karşı ilk kurşunu sıkarak halkı direnişe geçiren kahramanımız kimdir?",
+                    options: ["Sütçü İmam", "Şahin Bey", "Seyit Onbaşı", "Hasan Tahsin"],
+                    answer: 0,
+                    explanation: "Sütçü İmam, Maraş savunmasının sembol ismi olmuştur."
+                },
+                {
+                    category: "Zafer Bayramı",
+                    q: "Büyük Taarruz'un zaferle sonuçlandığı 30 Ağustos günü hangi bayram olarak kutlanır?",
+                    options: ["Cumhuriyet Bayramı", "Zafer Bayramı", "Gençlik Bayramı", "Çocuk Bayramı"],
+                    answer: 1,
+                    explanation: "30 Ağustos 1922'deki büyük zafer anısına her yıl 30 Ağustos Zafer Bayramı kutlanır."
+                },
+                {
+                    category: "Cumhuriyet",
+                    q: "Türkiye Cumhuriyeti'nin ilk Cumhurbaşkanı kimdir?",
+                    options: ["İsmet İnönü", "Fevzi Çakmak", "Mustafa Kemal Atatürk", "Kazım Karabekir"],
+                    answer: 2,
+                    explanation: "29 Ekim 1923'te Cumhuriyet ilan edilmiş ve Mustafa Kemal Atatürk ilk Cumhurbaşkanımız seçilmiştir."
+                },
+                {
+                    category: "Cepheler",
+                    q: "Kurtuluş Savaşı'nda düşmanlarla kaç ana cephede mücadele edilmiştir?",
+                    options: ["1", "2", "3", "5"],
+                    answer: 2,
+                    explanation: "Kurtuluş Savaşı; Doğu, Güney ve Batı olmak üzere 3 ana cephede yürütülmüştür."
+                }
+            ],
+
+            // NORMAL MOD: 20 Orta Zorlukta Soru
+            normal: [
+                {
+                    category: "İşgaller",
+                    q: "I. Dünya Savaşı sonunda imzalanan ve yurdumuzun işgal edilmesine zemin hazırlayan ateşkes antlaşması hangisidir?",
+                    options: ["Mudanya Ateşkes Antlaşması", "Mondros Ateşkes Antlaşması", "Lozan Antlaşması", "Gümrü Antlaşması"],
+                    answer: 1,
+                    explanation: "30 Ekim 1918'de imzalanan Mondros Ateşkes Antlaşması'ndan sonra İtilaf Devletleri yurdumuzu işgale başlamıştır."
+                },
+                {
+                    category: "İlk Direniş",
+                    q: "15 Mayıs 1919'da İzmir'i işgal eden Yunan askerlerine ilk kurşunu sıkarak şehit düşen gazeteci kimdir?",
+                    options: ["Hasan Tahsin", "Ali Çetinkaya", "Yörük Ali Efe", "Şahin Bey"],
+                    answer: 0,
+                    explanation: "Asıl adı Osman Nevres olan gazeteci Hasan Tahsin, İzmir'de işgalcilere ilk kurşunu sıkmıştır."
+                },
+                {
+                    category: "Direniş Birlikleri",
+                    q: "Düzenli ordu kurulmadan önce halkın kendi bölgesini korumak için oluşturduğu gönüllü birliklere ne ad verilir?",
+                    options: ["Kuvayımilliye", "Yeniçeriler", "Temsil Heyeti", "Müdafaa-i Hukuk"],
+                    answer: 0,
+                    explanation: "Kuvayımilliye (Milli Kuvvetler), işgallere karşı halkın kurduğu ilk silahlı direniş güçleridir."
+                },
+                {
+                    category: "Genelgeler",
+                    q: "Kurtuluş Savaşı'nın amacının, gerekçesinin ve yönteminin ilk kez açıklandığı belge hangisidir?",
+                    options: ["Havza Genelgesi", "Amasya Genelgesi", "Erzurum Kongresi", "Misak-ı Milli"],
+                    answer: 1,
+                    explanation: "22 Haziran 1919'da yayınlanan Amasya Genelgesi ile Milli Mücadele'nin yol haritası çizilmiştir."
+                },
+                {
+                    category: "Kongreler",
+                    q: "'Milli sınırlar içinde vatan bir bütündür, parçalanamaz.' kararı ilk kez hangi toplantıda alınmıştır?",
+                    options: ["Sivas Kongresi", "Erzurum Kongresi", "Amasya Görüşmeleri", "Pozantı Kongresi"],
+                    answer: 1,
+                    explanation: "Erzurum Kongresi bölgesel toplanmasına rağmen aldığı bu kararla tüm yurdu temsil etmiştir."
+                },
+                {
+                    category: "Kongreler",
+                    q: "Yurdun dört bir yanından gelen delegelerle toplanan ve tüm yararlı cemiyetleri tek çatı altında birleştiren kongre hangisidir?",
+                    options: ["Erzurum Kongresi", "Balıkesir Kongresi", "Sivas Kongresi", "Alaşehir Kongresi"],
+                    answer: 2,
+                    explanation: "Sivas Kongresi ulusal bir kongredir ve tüm direniş cemiyetleri 'Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti' adıyla birleşmiştir."
+                },
+                {
+                    category: "Doğu Cephesi",
+                    q: "Doğu Cephesi'nde Ermenilere karşı büyük zaferler kazanan 15. Kolordu Komutanımız kimdir?",
+                    options: ["İsmet İnönü", "Kazım Karabekir", "Fevzi Çakmak", "Refet Bele"],
+                    answer: 1,
+                    explanation: "Kazım Karabekir Paşa komutasındaki ordumuz Doğu Cephesi'nde Ermenileri yenilgiye uğratmıştır."
+                },
+                {
+                    category: "Antlaşmalar",
+                    q: "TBMM'nin uluslararası alanda imzaladığı ve kazandığı İLK siyasi başarı olan antlaşma hangisidir?",
+                    options: ["Gümrü Antlaşması", "Ankara Antlaşması", "Lozan Antlaşması", "Kars Antlaşması"],
+                    answer: 0,
+                    explanation: "3 Aralık 1920'de Ermenistan ile imzalanan Gümrü Antlaşması, TBMM'nin ilk diplomatik zaferidir."
+                },
+                {
+                    category: "Güney Cephesi",
+                    q: "Güney Cephesi'nde halkımız düzenli ordu olmadan hangi işgalci devlete karşı savaşmıştır?",
+                    options: ["Yunanistan", "İtalya", "Fransa", "Rusya"],
+                    answer: 2,
+                    explanation: "Antep, Maraş ve Urfa'da halkımız Fransız işgalcilere ve onlarla iş birliği yapanlara karşı savaşmıştır."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Antep savunmasında Fransız birliklerine geçit vermeyen ve şehit düşen kahraman komutanımız kimdir?",
+                    options: ["Sütçü İmam", "Şahin Bey", "Ali Saip Bey", "Kara Fatma"],
+                    answer: 1,
+                    explanation: "Üsteğmen Mehmet Sait (Şahin Bey), Antep-Kilis yolunu savunurken kahramanca şehit olmuştur."
+                },
+                {
+                    category: "Şehir Unvanları",
+                    q: "Kurtuluş Savaşı'ndaki üstün direnişleri nedeniyle TBMM tarafından 'Gazi', 'Kahraman' ve 'Şanlı' unvanları verilen şehirlerimiz sırasıyla hangileridir?",
+                    options: ["Antep - Maraş - Urfa", "İzmir - Aydın - Bursa", "Samsun - Sivas - Erzurum", "Ankara - Eskişehir - Konya"],
+                    answer: 0,
+                    explanation: "Gaziantep, Kahramanmaraş ve Şanlıurfa bu onurlu unvanları halkının kahramanlığıyla kazanmıştır."
+                },
+                {
+                    category: "Batı Cephesi",
+                    q: "Batı Cephesi'nde TBMM tarafından kurulan düzenli ordunun Yunanlılara karşı kazandığı ilk zafer hangisidir?",
+                    options: ["Sakarya Savaşı", "I. İnönü Savaşı", "Büyük Taarruz", "II. İnönü Savaşı"],
+                    answer: 1,
+                    explanation: "Ocak 1921'de İsmet İnönü komutasında kazanılan I. İnönü Savaşı, düzenli ordunun ilk zaferidir."
+                },
+                {
+                    category: "Batı Cephesi",
+                    q: "Mustafa Kemal Paşa'nın, İsmet Paşa'ya 'Siz orada yalnız düşmanı değil, milletin makus (kötü) talihini de yendiniz.' telgrafını çektiği savaş hangisidir?",
+                    options: ["I. İnönü Savaşı", "II. İnönü Savaşı", "Sakarya Meydan Savaşı", "Büyük Taarruz"],
+                    answer: 1,
+                    explanation: "1 Nisan 1921'de kazanılan II. İnönü Zaferi sonrası Atatürk bu tarihi telgrafı göndermiştir."
+                },
+                {
+                    category: "Yardımlaşma",
+                    q: "Sakarya Savaşı öncesinde ordunun ihtiyaçlarını karşılamak amacıyla halktan yardım toplanmasını sağlayan emirler hangisidir?",
+                    options: ["Tekalif-i Milliye Emirleri", "Misak-ı Milli Kararları", "Havza Genelgesi", "Amasya Tamimi"],
+                    answer: 0,
+                    explanation: "Başkomutan Mustafa Kemal Paşa, 7-8 Ağustos 1921'de Tekalif-i Milliye (Milli Yükümlülükler) Emirlerini yayınlamıştır."
+                },
+                {
+                    category: "Sakarya Savaşı",
+                    q: "Hangi zaferin ardından TBMM tarafından Mustafa Kemal Atatürk'e 'Gazi' unvanı ve 'Mareşal' rütbesi verilmiştir?",
+                    options: ["I. İnönü Savaşı", "Sakarya Meydan Savaşı", "Büyük Taarruz", "Gümrü Savaşı"],
+                    answer: 1,
+                    explanation: "13 Eylül 1921'de kazanılan Sakarya Meydan Savaşı sonrası Atatürk'e Gazilik ve Mareşallik verilmiştir."
+                },
+                {
+                    category: "Kahraman Kadınlarımız",
+                    q: "Kastamonu'dan Ankara'ya kağnı ile cephane taşırken mermiler ıslanmasın diye kendi yorganını mermilerin üzerine örten ve donarak şehit olan kahramanımız kimdir?",
+                    options: ["Şerife Bacı", "Nene Hatun", "Halide Edip Adıvar", "Nezahat Onbaşı"],
+                    answer: 0,
+                    explanation: "Şerife Bacı, Türk kadınının Milli Mücadele'deki fedakarlığının en büyük sembollerindendir."
+                },
+                {
+                    category: "Büyük Taarruz",
+                    q: "'Ordular, ilk hedefiniz Akdeniz'dir. İleri!' emri hangi büyük savaş sırasında verilmiştir?",
+                    options: ["Sakarya Savaşı", "Büyük Taarruz (Başkomutanlık Meydan Savaşı)", "II. İnönü Savaşı", "Kütahya-Eskişehir Savaşları"],
+                    answer: 1,
+                    explanation: "30 Ağustos 1922'de Başkomutanlık Meydan Savaşı kazanıldıktan sonra Atatürk ordumuza bu emri vermıştır."
+                },
+                {
+                    category: "İzmir'in Kurtuluşu",
+                    q: "Büyük Taarruz'un ardından Yunan ordusunun denize döküldüğü ve İzmir'in düşman işgalinden kurtarıldığı tarih hangisidir?",
+                    options: ["30 Ağustos 1922", "9 Eylül 1922", "11 Ekim 1922", "29 Ekim 1923"],
+                    answer: 1,
+                    explanation: "Türk ordusu 9 Eylül 1922'de İzmir'e girerek şehri düşman işgalinden kurtarmıştır."
+                },
+                {
+                    category: "Ateşkes",
+                    q: "Kurtuluş Savaşı'nın silahlı mücadele dönemini bitiren ve Doğu Trakya ile İstanbul'un savaşsız kurtarılmasını sağlayan antlaşma hangisidir?",
+                    options: ["Mudanya Ateşkes Antlaşması", "Mondros Ateşkes Antlaşması", "Ankara Antlaşması", "Kars Antlaşması"],
+                    answer: 0,
+                    explanation: "11 Ekim 1922'de imzalanan Mudanya Ateşkes Antlaşması ile savaş dönemi sona ermiştir."
+                },
+                {
+                    category: "Barış Antlaşması",
+                    q: "Yeni Türk Devleti'nin bağımsızlığının tüm dünya tarafından tanındığı, 24 Temmuz 1923'te imzalanan barış antlaşması hangisidir?",
+                    options: ["Sevr Antlaşması", "Lozan Barış Antlaşması", "Gümrü Antlaşması", "Bükreş Antlaşması"],
+                    answer: 1,
+                    explanation: "Lozan Barış Antlaşması ile Türkiye Cumhuriyeti'nin bağımsızlığı ve sınırları dünyaca kabul edilmiştir."
+                }
+            ],
+
+            // ZOR MOD: 35 Detaylı ve Bilgi Dolu Soru
+            hard: [
+                {
+                    category: "Görev ve Yetki",
+                    q: "Mustafa Kemal Paşa, 19 Mayıs 1919'da Samsun'a hangi resmi görevle gönderilmiştir?",
+                    options: ["9. Ordu Müfettişi", "Meclis Başkanı", "15. Kolordu Komutanı", "Harbiye Nazırı"],
+                    answer: 0,
+                    explanation: "Mustafa Kemal, bölgedeki güvenliği sağlamak üzere 9. Ordu Müfettişi unvanıyla Samsun'a gönderilmiştir."
+                },
+                {
+                    category: "Genelgeler",
+                    q: "Mustafa Kemal Paşa'nın işgallere karşı halkın mitingler düzenlemesini ve işgalleri protesto etmesini istediği ilk genelge hangisidir?",
+                    options: ["Havza Genelgesi", "Amasya Genelgesi", "Erzurum Genelgesi", "Sivas Genelgesi"],
+                    answer: 0,
+                    explanation: "28 Mayıs 1919'da yayınlanan Havza Genelgesi ile halkta milli bilincin uyanması amaçlanmıştır."
+                },
+                {
+                    category: "Fedakarlık",
+                    q: "Mustafa Kemal Paşa, hangi olaydan sonra çok sevdiği askerlik mesleğinden istifa ederek 'sine-i millete' (milletin bağrına) dönmüştür?",
+                    options: ["Amasya Genelgesi'nden sonra", "Sivas Kongresi'nden sonra", "Sakarya Savaşı'ndan sonra", "TBMM açıldıktan sonra"],
+                    answer: 0,
+                    explanation: "Amasya Genelgesi'nin ardından İstanbul Hükümeti'nin baskıları üzerine Atatürk, Erzurum Kongresi öncesinde askerlikten istifa etmiştir."
+                },
+                {
+                    category: "Kongreler",
+                    q: "Erzurum Kongresi'nde ilk kez oluşturulan ve TBMM açılana kadar hükümet gibi görev yapan kurulun adı nedir?",
+                    options: ["Temsil Heyeti", "İstiklal Mahkemeleri", "Bakanlar Kurulu", "Ayan Meclisi"],
+                    answer: 0,
+                    explanation: "Başkanlığını Mustafa Kemal'in yaptığı Temsil Heyeti, Erzurum Kongresi'nde kurulmuş, Sivas Kongresi'nde tüm yurdu temsil eder hale gelmiştir."
+                },
+                {
+                    category: "Bağımsızlık İlkesi",
+                    q: "Sivas Kongresi'nde kesin olarak reddedilen ve 'başka bir devletin koruması altına girmek' anlamına gelen kavram nedir?",
+                    options: ["Manda ve Himaye", "Milli Egemenlik", "Tekalif-i Milliye", "Misak-ı Milli"],
+                    answer: 0,
+                    explanation: "'Ya istiklal ya ölüm!' ilkesi gereği Sivas Kongresi'nde manda ve himaye kesin olarak reddedilmiştir."
+                },
+                {
+                    category: "Basın-Yayın",
+                    q: "Halkı Milli Mücadele konusunda doğru bilgilendirmek amacıyla Sivas Kongresi'nde çıkarılmasına karar verilen gazete hangisidir?",
+                    options: ["İrade-i Milliye", "Hakimiyet-i Milliye", "Ceride-i Resmiye", "Takvim-i Vekayi"],
+                    answer: 0,
+                    explanation: "Sivas Kongresi'nde 'İrade-i Milliye', Ankara'ya gelindikten sonra ise 'Hakimiyet-i Milliye' gazetesi çıkarılmıştır."
+                },
+                {
+                    category: "Siyasi Tanınma",
+                    q: "İstanbul Hükümeti'nin Temsil Heyeti'nin varlığını resmen tanıdığı ilk siyasi gelişme hangisidir?",
+                    options: ["Amasya Görüşmeleri", "Sivas Kongresi", "Lozan Konferansı", "Mudanya Görüşmeleri"],
+                    answer: 0,
+                    explanation: "Ekim 1919'da yapılan Amasya Görüşmeleri ile İstanbul Hükümeti, Temsil Heyeti'ni resmen tanımıştır."
+                },
+                {
+                    category: "Milli Yemin",
+                    q: "Son Osmanlı Mebusan Meclisi'nde 28 Ocak 1920'de kabul edilen ve vatanımızın sınırlarını belirleyen tarihi kararlar hangisidir?",
+                    options: ["Misak-ı Milli", "Amasya Tamimi", "Teşkilat-ı Esasiye", "Tekalif-i Milliye"],
+                    answer: 0,
+                    explanation: "Misak-ı Milli (Milli Yemin) kararlarının kabul edilmesi üzerine İtilaf Devletleri İstanbul'u resmen işgal etmiştir."
+                },
+                {
+                    category: "TBMM",
+                    q: "23 Nisan 1920'de açılan TBMM'nin ilk başkanı kim seçilmiştir?",
+                    options: ["Mustafa Kemal Atatürk", "İsmet İnönü", "Fevzi Çakmak", "Celal Bayar"],
+                    answer: 0,
+                    explanation: "TBMM açıldıktan hemen sonra Mustafa Kemal Paşa oy birliğiyle Meclis Başkanı seçilmiştir."
+                },
+                {
+                    category: "Antlaşmalar",
+                    q: "Osmanlı Devleti'nin imzaladığı ancak TBMM'nin 'ölü doğmuş bir antlaşma' diyerek asla tanımadığı paylaşım antlaşması hangisidir?",
+                    options: ["Sevr Antlaşması", "Gümrü Antlaşması", "Lozan Antlaşması", "Ankara Antlaşması"],
+                    answer: 0,
+                    explanation: "10 Ağustos 1920'de imzalanan Sevr Antlaşması Türk milletinin bağımsızlığını yok saydığı için TBMM tarafından reddedilmiştir."
+                },
+                {
+                    category: "Doğu Cephesi",
+                    q: "Doğu Cephesi'ndeki savaşları bitiren ve Sevr Antlaşması'nın geçersizliğini kabul eden ilk devlet hangisidir?",
+                    options: ["Ermenistan", "Fransa", "İngiltere", "İtalya"],
+                    answer: 0,
+                    explanation: "Gümrü Antlaşması'nı imzalayan Ermenistan, TBMM'yi ve Misak-ı Milli'yi tanıyan ilk devlet olmuştur."
+                },
+                {
+                    category: "Güney Cephesi",
+                    q: "Urfa'nın Fransız işgalinden kurtarılmasında büyük rol oynayan ve 'Onikiler' grubunu örgütleyen kahramanımız kimdir?",
+                    options: ["Ali Saip Bey", "Sütçü İmam", "Şahin Bey", "Yörük Ali Efe"],
+                    answer: 0,
+                    explanation: "Yüzbaşı Ali Saip (Ursavaş) Bey, Urfa direnişini örgütleyerek şehrin kurtarılmasını sağlamıştır."
+                },
+                {
+                    category: "Güney Cephesi",
+                    q: "Güney Cephesi'ndeki savaşları resmen sona erdiren ve Fransa'nın işgal ettiği topraklardan çekilmesini sağlayan antlaşma hangisidir?",
+                    options: ["1921 Ankara Antlaşması", "Gümrü Antlaşması", "Kars Antlaşması", "Mudanya Ateşkesi"],
+                    answer: 0,
+                    explanation: "Sakarya Zaferi'nden sonra 20 Ekim 1921'de Fransa ile imzalanan Ankara Antlaşması ile Güney Cephesi kapanmıştır."
+                },
+                {
+                    category: "Batı Cephesi",
+                    q: "TBMM tarafından kurulan düzenli ordunun Batı Cephesi Komutanlığına kim atanmıştır?",
+                    options: ["İsmet İnönü", "Kazım Karabekir", "Ali Fuat Cebesoy", "Refet Bele"],
+                    answer: 0,
+                    explanation: "Gediz Taarruzu'nun ardından Batı Cephesi Komutanlığına Albay İsmet (İnönü) Bey atanmıştır."
+                },
+                {
+                    category: "I. İnönü Sonuçları",
+                    q: "I. İnönü Zaferi'nden sonra 20 Ocak 1921'de kabul edilen, yeni Türk Devleti'nin ilk anayasasının adı nedir?",
+                    options: ["Teşkilat-ı Esasiye", "Kanun-ı Esasi", "Medeni Kanun", "Takrir-i Sükun"],
+                    answer: 0,
+                    explanation: "1921 Anayasası olan Teşkilat-ı Esasiye, egemenliğin kayıtsız şartsız millete ait olduğunu ilan etmiştir."
+                },
+                {
+                    category: "Dış Politika",
+                    q: "I. İnönü Zaferi'nin ardından TBMM'yi resmen tanıyan ilk İslam ülkesi hangisidir?",
+                    options: ["Afganistan", "İran", "Mısır", "Pakistan"],
+                    answer: 0,
+                    explanation: "1 Mart 1921'de imzalanan Türk-Afgan Dostluk Antlaşması ile Afganistan, TBMM'yi tanıyan ilk Müslüman ülke olmuştur."
+                },
+                {
+                    category: "Dış Politika",
+                    q: "I. İnönü Savaşı sonrasında Sovyet Rusya ile imzalanan ve Doğu sınırımızın belirlenmesinde önemli rol oynayan antlaşma hangisidir?",
+                    options: ["Moskova Antlaşması", "Gümrü Antlaşması", "Lozan Antlaşması", "Mudanya Antlaşması"],
+                    answer: 0,
+                    explanation: "16 Mart 1921'de imzalanan Moskova Antlaşması ile Sovyet Rusya, TBMM'yi ve Misak-ı Milli'yi tanımıştır."
+                },
+                {
+                    category: "Diplomasi",
+                    q: "İtilaf Devletleri'nin I. İnönü Zaferi'nden sonra Sevr Antlaşması'nı biraz değiştirerek TBMM'ye kabul ettirmek amacıyla düzenledikleri konferans hangisidir?",
+                    options: ["Londra Konferansı", "Lozan Konferansı", "Paris Barış Konferansı", "San Remo Konferansı"],
+                    answer: 0,
+                    explanation: "TBMM, barış yanlısı olduğunu göstermek ve Misak-ı Milli'yi dünyaya duyurmak için Londra Konferansı'na katılmıştır."
+                },
+                {
+                    category: "İstiklal Marşı",
+                    q: "Mehmet Akif Ersoy, İstiklal Marşı'nı kime ithaf etmiştir (armağan etmiştir)?",
+                    options: ["Kahraman Ordumuza", "Türkiye Büyük Millet Meclisine", "Türk Gençliğine", "Şehit Annelerine"],
+                    answer: 0,
+                    explanation: "Mehmet Akif Ersoy, İstiklal Marşı'nın başına 'Kahraman Ordumuza' ithafını yazmış ve ödül parasını hayır kurumuna bağışlamıştır."
+                },
+                {
+                    category: "Savaşlar",
+                    q: "Düzenli ordunun Batı Cephesi'nde yenilgi aldığı ve ordunun Sakarya Nehri'nin doğusuna çekilmek zorunda kaldığı savaş hangisidir?",
+                    options: ["Kütahya-Eskişehir Savaşları", "I. İnönü Savaşı", "II. İnönü Savaşı", "Büyük Taarruz"],
+                    answer: 0,
+                    explanation: "Temmuz 1921'deki Kütahya-Eskişehir Savaşları'nda ordumuz daha fazla kayıp vermemek için Sakarya'nın doğusuna çekilmiştir."
+                },
+                {
+                    category: "Eğitim Kongresi",
+                    q: "Kütahya-Eskişehir Savaşları'nın en şiddetli günlerinde bile Mustafa Kemal Paşa'nın Ankara'da topladığı kongre hangisidir?",
+                    options: ["Maarif (Eğitim) Kongresi", "İzmir İktisat Kongresi", "Sivas Kongresi", "Sağlık Kongresi"],
+                    answer: 0,
+                    explanation: "Atatürk, savaş ortamında bile eğitime verdiği önemi göstermek için Maarif Kongresi'ni toplamıştır."
+                },
+                {
+                    category: "Başkomutanlık",
+                    q: "Kütahya-Eskişehir Savaşları sonrasında TBMM'nin tüm yetkilerini 3 aylığına Mustafa Kemal Paşa'ya devrettiği yasa hangisidir?",
+                    options: ["Başkomutanlık Yasası", "Hıyanet-i Vataniye Yasası", "Tekalif-i Milliye", "Takrir-i Sükun"],
+                    answer: 0,
+                    explanation: "5 Ağustos 1921'de çıkarılan Başkomutanlık Yasası ile Atatürk yeniden çok sevdiği askerlik mesleğine dönmüştür."
+                },
+                {
+                    category: "Sakarya Savaşı",
+                    q: "Mustafa Kemal Paşa'nın Sakarya Meydan Savaşı'nda verdiği ve savaş taktiğini kökten değiştiren tarihi emir hangisidir?",
+                    options: [
+                        "Hattı müdafaa yoktur, sathı müdafaa vardır. O satıh bütün vatandır.",
+                        "Ordular, ilk hedefiniz Akdeniz'dir. İleri!",
+                        "Ben size taarruzu değil, ölmeyi emrediyorum.",
+                        "Geldikleri gibi giderler."
+                    ],
+                    answer: 0,
+                    explanation: "Atatürk bu emriyle sadece bir çizgiyi değil, vatanın her karış toprağını savunma stratejisini uygulamıştır."
+                },
+                {
+                    category: "Tarihi Dönüm Noktası",
+                    q: "1683 II. Viyana Kuşatması'ndan beri devam eden Türk geri çekilişinin sona erdiği ve savunmadan taarruza geçtiğimiz savaş hangisidir?",
+                    options: ["Sakarya Meydan Savaşı", "I. İnönü Savaşı", "II. İnönü Savaşı", "Gümrü Savaşı"],
+                    answer: 0,
+                    explanation: "Sakarya Zaferi, Türk tarihinin yaklaşık 238 yıllık geri çekilişini durduran dönüm noktasıdır."
+                },
+                {
+                    category: "Antlaşmalar",
+                    q: "Sakarya Zaferi'nin ardından Kafkas Cumhuriyetleri (Azerbaycan, Ermenistan, Gürcistan) ile imzalanarak Doğu sınırımıza kesin şeklini veren antlaşma hangisidir?",
+                    options: ["Kars Antlaşması", "Gümrü Antlaşması", "Moskova Antlaşması", "Ankara Antlaşması"],
+                    answer: 0,
+                    explanation: "13 Ekim 1921'de imzalanan Kars Antlaşması ile Doğu sınırımız kesinlik kazanmıştır."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Kurtuluş Savaşı'nda müfrezesiyle birlikte bizzat cephede savaşan ve 'Üsteğmen' rütbesine kadar yükselen kadın kahramanımız kimdir?",
+                    options: ["Kara Fatma (Fatma Seher Erden)", "Halide Edip Adıvar", "Şerife Bacı", "Sabiha Gökçen"],
+                    answer: 0,
+                    explanation: "Kara Fatma, kurduğu birlikle Batı Cephesi'nde büyük kahramanlıklar göstermiş ve İstiklal Madalyası almıştır."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Sultanahmet Mitingi'nde yaptığı coşkulu konuşmalarla halkı harekete geçiren ve cephede onbaşı rütbesiyle görev yapan yazarımız kimdir?",
+                    options: ["Halide Edip Adıvar", "Nene Hatun", "Şerife Bacı", "Afet İnan"],
+                    answer: 0,
+                    explanation: "Halide Edip Adıvar hem kalemiyle hem de cephedeki hizmetleriyle Milli Mücadele'ye büyük katkı sağlamıştır."
+                },
+                {
+                    category: "İstiklal Yolu",
+                    q: "İnebolu limanına gemilerle gelen silah ve cephanelerin kağnılarla Ankara'ya taşındığı tarihi güzergaha ne ad verilir?",
+                    options: ["İstiklal Yolu", "İpek Yolu", "Kral Yolu", "Baharat Yolu"],
+                    answer: 0,
+                    explanation: "İnebolu-Kastamonu-Çankırı-Ankara hattı, Kurtuluş Savaşı'nın lojistik damarı olan İstiklal Yolu'dur."
+                },
+                {
+                    category: "Büyük Taarruz",
+                    q: "Büyük Taarruz hangi tarihte ve hangi şehrimizden (Kocatepe'den) başlatılmıştır?",
+                    options: ["26 Ağustos 1922 - Afyonkarahisar", "19 Mayıs 1919 - Samsun", "23 Nisan 1920 - Ankara", "9 Eylül 1922 - İzmir"],
+                    answer: 0,
+                    explanation: "Mustafa Kemal Paşa, 26 Ağustos 1922 sabahı Afyon Kocatepe'den Büyük Taarruz'u başlatmıştır."
+                },
+                {
+                    category: "Komutanlarımız",
+                    q: "Büyük Taarruz zaferindeki üstün hizmetlerinden dolayı Mustafa Kemal Paşa'dan sonra 'Mareşal' rütbesi verilen ikinci ve son komutanımız kimdir?",
+                    options: ["Fevzi Çakmak", "İsmet İnönü", "Kazım Karabekir", "Ali Fuat Cebesoy"],
+                    answer: 0,
+                    explanation: "Genelkurmay Başkanı Fevzi Çakmak'a Büyük Taarruz zaferinin ardından Mareşallik rütbesi verilmiştir."
+                },
+                {
+                    category: "Mudanya Ateşkesi",
+                    q: "Mudanya Ateşkes Antlaşması'nda TBMM'yi başdelege olarak hangi komutanımız temsil etmiştir?",
+                    options: ["İsmet İnönü", "Fevzi Çakmak", "Kazım Karabekir", "Refet Bele"],
+                    answer: 0,
+                    explanation: "Batı Cephesi Komutanı İsmet İnönü, Mudanya'daki diplomatik başarısı nedeniyle Lozan'a da başdelege olarak gönderilmiştir."
+                },
+                {
+                    category: "Saltanatın Kaldırılması",
+                    q: "Lozan Barış Görüşmeleri'ne İtilaf Devletleri'nin hem İstanbul Hükümeti'ni hem de TBMM'yi birlikte çağırması üzerine TBMM 1 Kasım 1922'de hangi kararı almıştır?",
+                    options: ["Saltanatın Kaldırılması", "Cumhuriyetin İlanı", "Halifeliğin Kaldırılması", "Ankara'nın Başkent Olması"],
+                    answer: 0,
+                    explanation: "İtilaf Devletleri'nin ikilik çıkarma planını bozmak için 1 Kasım 1922'de Saltanat kaldırılmıştır."
+                },
+                {
+                    category: "Lozan Antlaşması",
+                    q: "Lozan Barış Antlaşması ile kaldırılan ve Osmanlı'nın ekonomisini yabancı devletlere bağımlı hale getiren ayrıcalıklara ne ad verilir?",
+                    options: ["Kapitülasyonlar", "Düyun-u Umumiye", "Tekalif-i Milliye", "Aşar Vergisi"],
+                    answer: 0,
+                    explanation: "Lozan'da kapitülasyonların tamamen kaldırılmasıyla tam ekonomik bağımsızlık sağlanmıştır."
+                },
+                {
+                    category: "Cumhuriyet",
+                    q: "29 Ekim 1923'te Cumhuriyet'in ilan edilmesiyle birlikte Türkiye Cumhuriyeti'nin ilk Başbakanı kim olmuştur?",
+                    options: ["İsmet İnönü", "Fevzi Çakmak", "Celal Bayar", "Adnan Menderes"],
+                    answer: 0,
+                    explanation: "Mustafa Kemal Atatürk Cumhurbaşkanı seçilirken, İsmet İnönü ilk Başbakan olarak görevlendirilmiştir."
+                },
+                {
+                    category: "Atatürk'ün Sözü",
+                    q: "Mustafa Kemal Atatürk'ün 'Benim naçiz vücudum elbet bir gün toprak olacaktır, fakat Türkiye Cumhuriyeti ilelebet payidar kalacaktır.' sözü neyi vurgulamaktadır?",
+                    options: ["Cumhuriyetin sonsuza dek yaşayacağını", "Savaşların yeniden başlayacağını", "Başkentin değişeceğini", "Yeni sınırlar çizileceğini"],
+                    answer: 0,
+                    explanation: "Atatürk bu sözüyle kurduğu Cumhuriyet'in Türk gençliği ve milleti sayesinde sonsuza kadar yaşayacağına olan inancını ifade etmiştir."
+                }
+            ],
+
+            // KİMLİK BİLGİLERİ: 10 Soru (Zorluk yok, sabit 10 soru)
+            kimlik: [
+                {
+                    category: "Kimlik Kartı",
+                    q: "Türkiye Cumhuriyeti Kimlik Kartı'nda kişiye özel olarak verilen ve başkasıyla aynı olmayan numara kaç hanelidir?",
+                    options: ["9 haneli", "10 haneli", "11 haneli", "12 haneli"],
+                    answer: 2,
+                    explanation: "T.C. Kimlik Numarası her vatandaşa özel olarak verilen 11 haneli bir numaradır."
+                },
+                {
+                    category: "Kimlik Kartı",
+                    q: "Yeni nesil Türkiye Cumhuriyeti Kimlik Kartlarının rengi aşağıdakilerden hangisidir?",
+                    options: ["Turkuaz", "Pembe", "Mavi", "Sarı"],
+                    answer: 0,
+                    explanation: "Yeni çipli kimlik kartlarımız kadın-erkek ayrımı olmaksızın turkuaz renktedir."
+                },
+                {
+                    category: "Kimlik Bilgileri",
+                    q: "Aşağıdakilerden hangisi T.C. Kimlik Kartımızın ön yüzünde yer ALMAZ?",
+                    options: ["T.C. Kimlik Numarası", "Doğum Tarihi", "Anne ve Baba Adı", "İmza"],
+                    answer: 2,
+                    explanation: "Anne ve baba adı kimlik kartımızın arka yüzünde yer alır; ön yüzde fotoğraf, T.C. no, ad-soyad, doğum tarihi ve imza bulunur."
+                },
+                {
+                    category: "Kimlik Güvenliği",
+                    q: "Kimlik bilgilerimizi tanımadığımız kişilerle veya güvenli olmayan internet sitelerinde paylaşmamamızın temel sebebi nedir?",
+                    options: ["Kartımızın kirlenmesi", "Bilgilerimizin kötü amaçlarla kullanılmasını önlemek", "Kartın renginin solması", "Soyadımızın değişmesi"],
+                    answer: 1,
+                    explanation: "Kimlik bilgileri kişiye özeldir; kötü niyetli kişilerin eline geçerse adımıza yasa dışı işlemler yapılabilir."
+                },
+                {
+                    category: "Resmi Belgeler",
+                    q: "Aşağıdaki belgelerden hangisi resmi kimlik belgesi yerine GEÇMEZ?",
+                    options: ["T.C. Kimlik Kartı", "Pasaport", "Sürücü Belgesi (Ehliyet)", "Alışveriş Merkezi İndirim Kartı"],
+                    answer: 3,
+                    explanation: "Kimlik kartı, pasaport ve sürücü belgesi resmi kimlik belgeleridir; mağaza kartları resmi belge değildir."
+                },
+                {
+                    category: "Kimlik Kartı",
+                    q: "Kimlik kartımızın arka yüzünde yer alan ve bilgilerimizin elektronik ortamda güvenli okunmasını sağlayan bölüm nedir?",
+                    options: ["Barkod", "Akıllı Çip (Yonga)", "Fotoğraf", "İmza"],
+                    answer: 1,
+                    explanation: "Kimlik kartlarının arka yüzündeki akıllı çip (yonga), kişisel bilgilerimizi şifreli ve güvenli şekilde saklar."
+                },
+                {
+                    category: "Vatandaşlık",
+                    q: "Yeni doğan bir bebeğe kimlik kartı çıkarılması bireye hangi hakkı kazandırır?",
+                    options: ["Araba kullanma hakkı", "Resmi olarak bir devletin vatandaşı olma hakkı", "Oy kullanma hakkı", "Pasaportsuz yurt dışına çıkma hakkı"],
+                    answer: 1,
+                    explanation: "Kimlik belgesi, bireyin resmi olarak kayıt altına alınmasını ve vatandaşlık haklarından yararlanmasını sağlar."
+                },
+                {
+                    category: "Kimlik Bilgileri",
+                    q: "Kimlik kartımızda bulunan 'Geçerlilik Tarihi' neyi ifade eder?",
+                    options: ["Doğduğumuz günü", "Okula başladığımız yılı", "Kimlik kartının hangi tarihe kadar kullanılabileceğini", "Soyadımızı aldığımız tarihi"],
+                    answer: 2,
+                    explanation: "Yeni kimlik kartları belirli bir süre (genellikle 10 yıl) geçerlidir ve süresi dolduğunda yenilenmesi gerekir."
+                },
+                {
+                    category: "Resmi Belgeler",
+                    q: "Yurt dışına çıkmak isteyen bir Türk vatandaşının kimlik belgesi dışında yanında bulundurması gereken en önemli resmi belge nedir?",
+                    options: ["Okul Karnesi", "Pasaport", "Kütüphane Kartı", "Otobüs Kartı"],
+                    answer: 1,
+                    explanation: "Yurt dışı seyahatlerinde uluslararası kimlik belgesi olan pasaport kullanılır."
+                },
+                {
+                    category: "Kimlik Kartı",
+                    q: "Kimlik kartımızı kaybettiğimizde zaman kaybetmeden hangi kuruma başvurarak bildirmeliyiz?",
+                    options: ["Nüfus Müdürlüğüne (veya Alo 199'a)", "Belediye Otobüs İşletmesine", "Okul Kantinine", "Postaneye"],
+                    answer: 0,
+                    explanation: "Kayıp kimlik bildirimi için Alo 199 aranmalı veya en yakın Nüfus Müdürlüğüne başvurulmalıdır."
+                }
+            ],
+
+            // EMPATİ VE SAYGI: 10 Soru (Zorluk yok, sabit 10 soru)
+            empati: [
+                {
+                    category: "Empati",
+                    q: "Bir kişinin kendisini karşısındaki kişinin yerine koyarak onun duygularını ve düşüncelerini anlamaya çalışmasına ne ad verilir?",
+                    options: ["Empati", "Sempati", "Ön yargı", "Kıskançlık"],
+                    answer: 0,
+                    explanation: "Empati, karşımızdaki insanın gözüyle olaylara bakabilmek ve onun duygularını anlayabilmektir."
+                },
+                {
+                    category: "Farklılıklara Saygı",
+                    q: "Sınıfımıza yeni gelen ve farklı bir şehirden taşınan arkadaşımıza nasıl davranmalıyız?",
+                    options: ["Onunla hiç konuşmamalıyız", "Konuşma tarzıyla alay etmeliyiz", "Ona hoş geldin deyip sınıfımıza alışmasına yardım etmeliyiz", "Oyunlarımıza almamalıyız"],
+                    answer: 2,
+                    explanation: "Kendimizi onun yerine koyduğumuzda yalnızlık hissedebileceğini anlar ve ona sıcak davranırız."
+                },
+                {
+                    category: "Bireysel Farklılıklar",
+                    q: "İnsanların fiziksel özellikleri, ilgi alanları ve yetenekleri birbirinden farklıdır. Bu durum aşağıdakilerden hangisini gerektirir?",
+                    options: ["Herkesin aynı şeyleri sevmesini", "Farklılıklara saygı duymayı", "Farklı olanları dışlamayı", "Sadece benzer kişilerle arkadaş olmayı"],
+                    answer: 1,
+                    explanation: "Bireysel farklılıklar toplumsal zenginliğimizdir ve her bireye saygı duymamız gerekir."
+                },
+                {
+                    category: "Empati",
+                    q: "Teneffüste koşarken yanlışlıkla arkadaşının düşmesine sebep olan Elif, empati kurarak aşağıdakilerden hangisini yapmalıdır?",
+                    options: ["Gülerek oradan uzaklaşmalıdır", "Özür dileyip arkadaşının kalkmasına yardım etmelidir", "Suçu başkasına atmalıdır", "Hiçbir şey olmamış gibi oyununa devam etmelidir"],
+                    answer: 1,
+                    explanation: "Empati kuran kişi, düşen arkadaşının canının yanabileceğini düşünerek özür diler ve yardım eder."
+                },
+                {
+                    category: "Ön Yargı ve Saygı",
+                    q: "Bir kişiyi tanımadan, sadece dış görünüşüne veya duyduklarımıza göre olumsuz karar vermeye ne denir?",
+                    options: ["Empati", "Hoşgörü", "Ön yargı", "Yardımlaşma"],
+                    answer: 2,
+                    explanation: "Ön yargı, insanları tanımadan haksız yere yargılamaktır ve iletişime zarar verir."
+                },
+                {
+                    category: "Engelli Bireylere Saygı",
+                    q: "Görme engelli bir vatandaşımızın kaldırımda rahat yürüyebilmesi için aşağıdakilerden hangisine dikkat etmeliyiz?",
+                    options: ["Sarı kılavuz çizgilerin üzerine eşya veya bisiklet bırakmamalıyız", "Onun kolundan izinsiz çekiştirmeliyiz", "Yüksek sesle bağırarak konuşmalıyız", "Yolunu kapatmalıyız"],
+                    answer: 0,
+                    explanation: "Kaldırımlardaki sarı kabartmalı yollar görme engelli bireyler içindir; bu yolları asla kapatmamalıyız."
+                },
+                {
+                    category: "İletişim ve Saygı",
+                    q: "Sınıf içi tartışmalarda farklı bir fikir söyleyen arkadaşımıza karşı en doğru davranış hangisidir?",
+                    options: ["Sözünü kesip susturmak", "Fikrini sonuna kadar dinleyip düşüncesine saygı duymak", "Onunla küsmek", "Söylediklerine gülmek"],
+                    answer: 1,
+                    explanation: "Herkes aynı düşünmek zorunda değildir; farklı fikirlere saygı göstermek demokratik bir davranıştır."
+                },
+                {
+                    category: "Empati",
+                    q: "Aşağıdaki cümlelerden hangisi empati kuran bir öğrencinin kuracağı bir cümledir?",
+                    options: ["Banane, ağlamasaydın!", "Benim kalemim kaybolsaydı ben de çok üzülürdüm, birlikte arayalım.", "Her zaman eşyalarını kaybediyorsun zaten.", "Bu beni hiç ilgilendirmez."],
+                    answer: 1,
+                    explanation: "Kendini arkadaşının yerine koyarak onun üzüntüsünü paylaşması empatiye en güzel örnektir."
+                },
+                {
+                    category: "Hoşgörü",
+                    q: "Bireyler arasındaki hangi özellik doğuştan gelen fiziksel bir farklılıktır?",
+                    options: ["Satranç oynamayı sevmek", "Göz rengi ve ten rengi", "Kitap okumaktan hoşlanmak", "Yüzme kursuna gitmek"],
+                    answer: 1,
+                    explanation: "Göz rengi, boy, saç yapısı gibi özellikler doğuştan gelen fiziksel farklılıklarımızdır."
+                },
+                {
+                    category: "Saygı",
+                    q: "Okul kütüphanesinde veya hastane koridorlarında sessiz olmamızın temel nedeni nedir?",
+                    options: ["Konuşmayı sevmememiz", "Diğer insanların haklarına ve huzuruna saygı duymamız", "Sesimizin kısılması", "Ceza almaktan korkmamız"],
+                    answer: 1,
+                    explanation: "Ortak yaşam alanlarında başkalarını rahatsız etmemek, toplumsal saygının bir gereğidir."
+                }
+            ],
+
+            // KRONOLOJİK SIRALAMA: 10 Soru (Zorluk yok, sabit 10 soru)
+            kronoloji: [
+                {
+                    category: "Kronoloji Kavramı",
+                    q: "Olayların oluş tarihlerine göre geçmişten günümüze doğru sıraya konulmasına ne ad verilir?",
+                    options: ["Kronolojik sıralama", "Alfabetik sıralama", "Büyükten küçüğe sıralama", "Rastgele sıralama"],
+                    answer: 0,
+                    explanation: "Tarihsel ve kişisel olayların zaman sırasına göre dizilmesine kronolojik sıralama denir."
+                },
+                {
+                    category: "Kişisel Kronoloji",
+                    q: "Bir çocuğun hayatındaki aşağıdaki olayların kronolojik sıralaması hangisinde doğru verilmiştir?",
+                    options: [
+                        "Doğması - Yürümeye başlaması - İlkokula başlaması - 4. sınıfa geçmesi",
+                        "İlkokula başlaması - Doğması - 4. sınıfa geçmesi - Yürümeye başlaması",
+                        "Yürümeye başlaması - Doğması - İlkokula başlaması - 4. sınıfa geçmesi",
+                        "4. sınıfa geçmesi - İlkokula başlaması - Yürümeye başlaması - Doğması"
+                    ],
+                    answer: 0,
+                    explanation: "Olaylar gerçekleşme zamanına göre: Doğum -> Yürüme -> İlkokula başlama -> 4. sınıf şeklinde sıralanır."
+                },
+                {
+                    category: "Milli Mücadele Kronolojisi",
+                    q: "Milli Mücadele dönemine ait aşağıdaki olaylardan hangisi kronolojik olarak EN ÖNCE gerçekleşmiştir?",
+                    options: ["TBMM'nin Açılması", "Atatürk'ün Samsun'a Çıkışı", "Cumhuriyet'in İlanı", "Büyük Taarruz"],
+                    answer: 1,
+                    explanation: "Atatürk 19 Mayıs 1919'da Samsun'a çıkmış, TBMM 1920'de açılmış, Büyük Taarruz 1922'de, Cumhuriyet ise 1923'te ilan edilmiştir."
+                },
+                {
+                    category: "Tarih Sıralaması",
+                    q: "Aşağıdaki tarihlerin geçmişten günümüze (eskiden yeniye) doğru sıralanışı hangisidir?",
+                    options: [
+                        "19 Mayıs 1919 - 23 Nisan 1920 - 30 Ağustos 1922 - 29 Ekim 1923",
+                        "23 Nisan 1920 - 19 Mayıs 1919 - 29 Ekim 1923 - 30 Ağustos 1922",
+                        "29 Ekim 1923 - 30 Ağustos 1922 - 23 Nisan 1920 - 19 Mayıs 1919",
+                        "19 Mayıs 1919 - 30 Ağustos 1922 - 23 Nisan 1920 - 29 Ekim 1923"
+                    ],
+                    answer: 0,
+                    explanation: "Yıllara baktığımızda 1919 -> 1920 -> 1922 -> 1923 sıralaması doğrudur."
+                },
+                {
+                    category: "Kongreler Kronolojisi",
+                    q: "Kurtuluş Savaşı hazırlık dönemindeki aşağıdaki gelişmelerin doğru kronolojik sırası hangisidir?",
+                    options: [
+                        "Samsun'a Çıkış - Amasya Genelgesi - Erzurum Kongresi - Sivas Kongresi",
+                        "Erzurum Kongresi - Sivas Kongresi - Samsun'a Çıkış - Amasya Genelgesi",
+                        "Amasya Genelgesi - Samsun'a Çıkış - Sivas Kongresi - Erzurum Kongresi",
+                        "Sivas Kongresi - Erzurum Kongresi - Amasya Genelgesi - Samsun'a Çıkış"
+                    ],
+                    answer: 0,
+                    explanation: "19 Mayıs Samsun -> 22 Haziran Amasya -> 23 Temmuz Erzurum -> 4 Eylül Sivas Kongresi sırasıyla gerçekleşmiştir."
+                },
+                {
+                    category: "Atatürk'ün Hayatı",
+                    q: "Mustafa Kemal Atatürk'ün hayatındaki aşağıdaki olaylardan hangisi kronolojik olarak EN SON gerçekleşmiştir?",
+                    options: ["Selanik'te doğması", "Mahalle Mektebine başlaması", "Çanakkale Savaşı'na katılması", "Cumhurbaşkanı seçilmesi"],
+                    answer: 3,
+                    explanation: "Atatürk 1881'de doğmuş, çocuklukta okula gitmiş, 1915'te Çanakkale'de savaşmış ve 1923'te Cumhurbaşkanı seçilmiştir."
+                },
+                {
+                    category: "Günlük Yaşam Kronolojisi",
+                    q: "Sabah okula giden bir öğrencinin yaptığı işlerin kronolojik sıralaması hangisidir?",
+                    options: [
+                        "Uyanmak - Kahvaltı yapmak - Okul servisine binmek - Derse girmek",
+                        "Kahvaltı yapmak - Uyanmak - Derse girmek - Okul servisine binmek",
+                        "Okul servisine binmek - Uyanmak - Kahvaltı yapmak - Derse girmek",
+                        "Derse girmek - Okul servisine binmek - Kahvaltı yapmak - Uyanmak"
+                    ],
+                    answer: 0,
+                    explanation: "Günlük hayatta olaylar oluş sırasına göre: Uyanma -> Kahvaltı -> Servis -> Ders şeklinde ilerler."
+                },
+                {
+                    category: "Mevsimler ve Aylar",
+                    q: "Bir yıl içindeki milli bayramlarımızın takvim yılına göre (Ocak'tan Aralık'a) kronolojik sıralaması hangisidir?",
+                    options: [
+                        "23 Nisan - 19 Mayıs - 30 Ağustos - 29 Ekim",
+                        "19 Mayıs - 23 Nisan - 29 Ekim - 30 Ağustos",
+                        "29 Ekim - 30 Ağustos - 19 Mayıs - 23 Nisan",
+                        "30 Ağustos - 29 Ekim - 23 Nisan - 19 Mayıs"
+                    ],
+                    answer: 0,
+                    explanation: "Takvim sırasına göre: Nisan (4. ay) -> Mayıs (5. ay) -> Ağustos (8. ay) -> Ekim (10. ay) şeklindedir."
+                },
+                {
+                    category: "Savaşlar Kronolojisi",
+                    q: "Batı Cephesi'nde gerçekleşen aşağıdaki savaşların kronolojik sıralaması hangisidir?",
+                    options: [
+                        "I. İnönü Savaşı - II. İnönü Savaşı - Sakarya Savaşı - Büyük Taarruz",
+                        "Sakarya Savaşı - Büyük Taarruz - I. İnönü Savaşı - II. İnönü Savaşı",
+                        "Büyük Taarruz - Sakarya Savaşı - II. İnönü Savaşı - I. İnönü Savaşı",
+                        "II. İnönü Savaşı - I. İnönü Savaşı - Büyük Taarruz - Sakarya Savaşı"
+                    ],
+                    answer: 0,
+                    explanation: "Batı Cephesi zaferleri sırasıyla: I. İnönü -> II. İnönü -> Sakarya -> Büyük Taarruz'dur."
+                },
+                {
+                    category: "Aile Tarihi",
+                    q: "Aile tarihimizle ilgili olayları araştırırken hazırlayacağımız kronolojik bir zaman şeridinde aşağıdakilerden hangisi EN BAŞTA (en solda) yer alır?",
+                    options: [
+                        "Dedemizin ve ninemizin evlenmesi",
+                        "Annemizin ve babamızın evlenmesi",
+                        "Bizim dünyaya gelmemiz",
+                        "Kardeşimizin ilkokula başlaması"
+                    ],
+                    answer: 0,
+                    explanation: "Zaman şeridinde en eski olay en başta yer alır; dede ve ninenin evliliği diğerlerinden daha eskidir."
+                }
+            ],
+
+            // AİLE TARİHİ: 10 Soru (Zorluk yok, sabit 10 soru)
+            aile_tarihi: [
+                {
+                    category: "Sözlü Tarih",
+                    q: "Aile büyüklerimizle konuşarak geçmişte yaşadıkları olayları öğrenmeye ve kaydetmeye dayanan araştırma yöntemine ne ad verilir?",
+                    options: ["Sözlü tarih", "Yazılı tarih", "Coğrafi gözlem", "Deney yöntemi"],
+                    answer: 0,
+                    explanation: "Büyüklerimizle röportaj yaparak ailemizin geçmişini öğrenme çalışmasına sözlü tarih denir."
+                },
+                {
+                    category: "Aile Tarihi Kaynakları",
+                    q: "Aile tarihimizi araştırırken aşağıdakilerden hangisinden kaynak olarak yararlanamayız?",
+                    options: ["Eski aile fotoğrafları", "Dedemizin askerlik anıları ve mektupları", "Gelecek yılın okul takvimi", "Aile büyüklerimizin diplomaları"],
+                    answer: 2,
+                    explanation: "Gelecek yılın takvimi henüz yaşanmamış zamanı gösterir; aile tarihi geçmişe ait belge ve anılarla araştırılır."
+                },
+                {
+                    category: "Soyağacı",
+                    q: "Aile bireylerinin geçmişten günümüze birbirleriyle olan akrabalık bağlarını gösteren şemaya ne ad verilir?",
+                    options: ["Soyağacı (Aile Şeceresi)", "Zaman çizelgesi", "Kroki", "Hava durumu tablosu"],
+                    answer: 0,
+                    explanation: "Soyağacı; dede, nine, anne, baba ve çocukların birbirine olan bağlarını gösteren aile şemasıdır."
+                },
+                {
+                    category: "Sözlü Tarih Aşamaları",
+                    q: "Sözlü tarih çalışması yaparken görüşme yapacağımız aile büyüğümüzün yanına gitmeden önce ilk olarak ne yapmalıyız?",
+                    options: ["Soracağımız soruları önceden hazırlamalı ve randevu almalıyız", "Hiç hazırlanmadan hemen soru sormalıyız", "Sadece kendi hayatımızı anlatmalıyız", "Eski eşyaları izinsiz almalıyız"],
+                    answer: 0,
+                    explanation: "Verimli bir sözlü tarih görüşmesi için kişiyi belirlemek, randevu almak ve soruları önceden hazırlamak gerekir."
+                },
+                {
+                    category: "Kültürel Miras",
+                    q: "Evimizde nesilden nesile aktarılan eski bir bakır ibrik, el dokuması kilim veya antika bir cep saati aile tarihimiz açısından ne ifade eder?",
+                    options: ["Çöpe atılması gereken eski eşyaları", "Ailemizin geçmişini ve kültürünü yansıtan değerli hatıraları", "Sadece pahalı oyuncakları", "Hiçbir anlamı olmayan nesneleri"],
+                    answer: 1,
+                    explanation: "Aile yadigârı eşyalar, geçmişteki yaşam tarzımızı ve aile kültürümüzü günümüze taşıyan değerli kanıtlardır."
+                },
+                {
+                    category: "Akrabalık Bağları",
+                    q: "Annemizin veya babamızın erkek kardeşine ne ad verilir?",
+                    options: ["Dayı veya Amca", "Teyze veya Hala", "Kuzen", "Enişte"],
+                    answer: 0,
+                    explanation: "Annemizin erkek kardeşi dayımız, babamızın erkek kardeşi ise amcamızdır."
+                },
+                {
+                    category: "Eski ve Yeni Yaşam",
+                    q: "Aile büyüklerimizin çocukluk yılları ile günümüz karşılaştırıldığında aşağıdakilerden hangisi farklılık gösterir?",
+                    options: ["Oynanan sokak oyunları ve iletişim araçları", "İnsanların sevgi ve saygı ihtiyacı", "Yardımlaşmanın önemi", "Aile bağlarının değeri"],
+                    answer: 0,
+                    explanation: "Zamanla teknoloji, oyuncaklar ve iletişim araçları değişmiş; ancak sevgi, saygı ve yardımlaşma değerleri korunmuştur."
+                },
+                {
+                    category: "Sözlü Tarih",
+                    q: "Büyüklerimizle sözlü tarih görüşmesi yaparken anlattıklarını unutmamak için aşağıdakilerden hangisini kullanabiliriz?",
+                    options: ["Not defteri ve ses/video kayıt cihazı", "Sadece boya kalemleri", "Cetvel ve pergel", "Büyüteç"],
+                    answer: 0,
+                    explanation: "Görüşme sırasında izin alarak ses kaydı almak veya not tutmak bilgilerin doğru saklanmasını sağlar."
+                },
+                {
+                    category: "Aile Tarihi",
+                    q: "Ailemizin nereden göç ettiğini, eski mesleklerini ve geçmişte yaşadıkları önemli olayları öğrenmek bize ne kazandırır?",
+                    options: ["Aile bağlarımızı güçlendirir ve geçmişimizi tanımamızı sağlar", "Ders çalışmamızı engeller", "Arkadaşlarımızla küsmemize sebep olur", "Bize hiçbir şey kazandırmaz"],
+                    answer: 0,
+                    explanation: "Aile tarihimizi bilmek kim olduğumuzu anlamamıza ve aile büyüklerimize olan saygımızın artmasına yardımcı olur."
+                },
+                {
+                    category: "Resmi Kayıtlar",
+                    q: "Günümüzde aile büyüklerimizin isimlerini, doğum yerlerini ve soy bağlarımızı resmi olarak öğrenebileceğimiz dijital devlet hizmeti hangisidir?",
+                    options: ["e-Devlet (Alt-Üst Soy Bilgisi Sorgulama)", "Hava Durumu Uygulaması", "Oyun Mağazası", "Harita Uygulaması"],
+                    answer: 0,
+                    explanation: "e-Devlet üzerinden sunulan 'Alt-Üst Soy Bilgisi Sorgulama' hizmeti ile resmi soyağacı kayıtlarımıza ulaşabiliriz."
+                }
+            ],
+
+            // TÜRKİYE MİLLİ KÜLTÜRÜ: 10 Soru (Zorluk yok, sabit 10 soru)
+            milli_kultur: [
+                {
+                    category: "Geleneksel Oyunlar",
+                    q: "At üzerinde oynanan, iki takımın birbirine değnek (cirit) atarak puan kazanmaya çalıştığı geleneksel Türk ata sporu hangisidir?",
+                    options: ["Cirit", "Tenis", "Basketbol", "Golf"],
+                    answer: 0,
+                    explanation: "Cirit, Türklerin Orta Asya'dan günümüze kadar yaşattığı köklü bir geleneksel ata sporudur."
+                },
+                {
+                    category: "Halk Oyunları",
+                    q: "Karadeniz bölgesine özgü olan, kemençe veya tulum eşliğinde el ele tutuşularak hızlı adımlarla oynanan halk oyunumuz hangisidir?",
+                    options: ["Horon", "Zeybek", "Halay", "Hora"],
+                    answer: 0,
+                    explanation: "Horon Karadeniz yöresine, Zeybek Ege yöresine, Halay ise Doğu ve Güneydoğu Anadolu yörelerine özgüdür."
+                },
+                {
+                    category: "Geleneksel El Sanatları",
+                    q: "Özel olarak hazırlanmış suyun üzerine boyalar serpilerek desen oluşturulan ve kağıda aktarılan geleneksel Türk süsleme sanatı hangisidir?",
+                    options: ["Ebru Sanatı", "Heykel Sanatı", "Fotoğrafçılık", "Sinema"],
+                    answer: 0,
+                    explanation: "Ebru, su üzerine yapılan ve her biri tek olan geleneksel bir Türk kağıt süsleme sanatıdır."
+                },
+                {
+                    category: "Dini Bayramlarımız",
+                    q: "Ramazan ve Kurban Bayramları gibi dini bayramlarımızda büyüklerimizin ellerini öpmek, küslükleri bitirmek ve misafirlere ikramda bulunmak toplumumuzda neyi güçlendirir?",
+                    options: ["Birlik, beraberlik ve yardımlaşma duygularını", "Trafik yoğunluğunu", "Okul tatillerini", "Yalnızlaşmayı"],
+                    answer: 0,
+                    explanation: "Bayramlar kültürümüzde sevgi, saygı, dayanışma ve birlik duygularının en güçlü yaşandığı özel günlerdir."
+                },
+                {
+                    category: "Geleneksel Yemekler",
+                    q: "Aşağıdakilerden hangisi Türk mutfağına ait geleneksel yemeklerimizden biri DEĞİLDİR?",
+                    options: ["Mantı", "Keşkek", "Sushi", "Baklava"],
+                    answer: 2,
+                    explanation: "Mantı, keşkek ve baklava Türk mutfağının önemli lezzetleridir; sushi ise Japon mutfağına aittir."
+                },
+                {
+                    category: "Geleneksel Tiyatro",
+                    q: "Perde arkasından ışık yardımıyla deri tasvirlerin oynatıldığı geleneksel Türk gölge oyununun en ünlü iki kahramanı kimlerdir?",
+                    options: ["Karagöz ve Hacivat", "Nasreddin Hoca ve Keloğlan", "Tom ve Jerry", "Pamuk Prenses ve Yedi Cüceler"],
+                    answer: 0,
+                    explanation: "Karagöz ve Hacivat, yüzlerce yıldır yaşatılan geleneksel Türk gölge oyununun başkahramanlarıdır."
+                },
+                {
+                    category: "Misafirperverlik",
+                    q: "Türk kültüründe eve gelen misafire ikram edilen, üzerine bol köpük yapılan ve UNESCO Somut Olmayan Kültürel Miras Listesi'nde yer alan geleneksel içeceğimiz hangisidir?",
+                    options: ["Türk Kahvesi", "Kola", "Limonata", "Meyve Suyu"],
+                    answer: 0,
+                    explanation: "Türk kahvesi, kendine özgü pişirme tekniği ve sunumuyla misafirperverliğimizin en önemli simgelerindendir."
+                },
+                {
+                    category: "Çocuk Oyunları",
+                    q: "Aşağıdakilerden hangisi geçmişten günümüze mahallelerde arkadaşlarımızla oynadığımız geleneksel çocuk oyunlarımızdan biridir?",
+                    options: ["Körebe ve Saklambaç", "Bilgisayar Oyunları", "Tablet Yarışları", "Sanal Gerçeklik"],
+                    answer: 0,
+                    explanation: "Körebe, saklambaç, seksek ve birdirbir geçmişten günümüze aktarılan geleneksel çocuk oyunlarımızdır."
+                },
+                {
+                    category: "Geleneksel Sporlar",
+                    q: "Her yıl Edirne Kırkpınar'da düzenlenen ve güreşçilerin vücutlarına zeytinyağı sürerek mücadele ettiği geleneksel sporumuz hangisidir?",
+                    options: ["Yağlı Güreş", "Judo", "Karate", "Boks"],
+                    answer: 0,
+                    explanation: "Kırkpınar Yağlı Güreşleri, dünyanın en eski spor organizasyonlarından biri olan milli kültür mirasımızdır."
+                },
+                {
+                    category: "Kültürel Miras",
+                    q: "Düğünlerde gelin ve damadın ellerine kına yakılması, asker uğurlamaları ve sünnet törenleri aşağıdakilerden hangisine örnektir?",
+                    options: ["Gelenek ve göreneklerimize", "Trafik kurallarına", "Okul yönetmeliğine", "Hava olaylarına"],
+                    answer: 0,
+                    explanation: "Kına gecesi, asker uğurlaması ve bayramlaşma gibi uygulamalar nesilden nesile aktarılan gelenek ve göreneklerimizdir."
+                }
+            ],
+
+            // YÖNLER: 10 Soru (Zorluk yok, sabit 10 soru)
+            yonler: [
+                {
+                    category: "Ana Yönler",
+                    q: "Aşağıdakilerden hangisi 4 ana yönden biri DEĞİLDİR?",
+                    options: ["Kuzeydoğu", "Kuzey", "Güney", "Batı"],
+                    answer: 0,
+                    explanation: "Kuzey, Güney, Doğu ve Batı ana yönlerdir; Kuzeydoğu ise bir ara yöndür."
+                },
+                {
+                    category: "Güneş ve Yönler",
+                    q: "Sabah uyandığımızda güneşin doğduğu yöne doğru sağ kolumuzu uzatırsak, sol kolumuz hangi yönü gösterir?",
+                    options: ["Batı", "Kuzey", "Güney", "Güneydoğu"],
+                    answer: 0,
+                    explanation: "Sağ kolumuz Doğu'yu gösterirken sol kolumuz Batı'yı, önümüz Kuzey'i, arkamız Güney'i gösterir."
+                },
+                {
+                    category: "Yön Bulma Araçları",
+                    q: "Yönümüzü bulmak için kullandığımız, renkli (genellikle kırmızı) ibresi her zaman Kuzey'i gösteren alet hangisidir?",
+                    options: ["Pusula", "Termometre", "Kronometre", "Büyüteç"],
+                    answer: 0,
+                    explanation: "Pusulanın mıknatıslı renkli ucu her zaman Kuzey yönünü gösterir."
+                },
+                {
+                    category: "Doğada Yön Bulma",
+                    q: "Bulutsuz bir gecede gökyüzüne baktığımızda yerini hiç değiştirmeden her zaman Kuzey yönünü gösteren yıldız hangisidir?",
+                    options: ["Kutup Yıldızı (Demirkazık)", "Çoban Yıldızı", "Kuyruklu Yıldız", "Güneş"],
+                    answer: 0,
+                    explanation: "Kutup Yıldızı (Demirkazık), Dünya'nın ekseni doğrultusunda olduğu için hep Kuzey'i gösterir."
+                },
+                {
+                    category: "Ara Yönler",
+                    q: "Kuzey ile Doğu ana yönlerinin tam ortasında yer alan ara yön aşağıdakilerden hangisidir?",
+                    options: ["Kuzeydoğu", "Kuzeybatı", "Güneydoğu", "Güneybatı"],
+                    answer: 0,
+                    explanation: "Kuzey ve Doğu arasında kalan ara yöne Kuzeydoğu denir."
+                },
+                {
+                    category: "Doğada Yön Bulma",
+                    q: "Ormanda yürüyüş yaparken ağaç gövdelerinin ve taşların yosun tutmuş taraflarına bakarsak bu taraf hangi yönü gösterir?",
+                    options: ["Kuzey", "Güney", "Doğu", "Batı"],
+                    answer: 0,
+                    explanation: "Ülkemizde güneş ışınları güneyden geldiği için ağaçların kuzey tarafları daha nemli kalır ve yosun tutar."
+                },
+                {
+                    category: "Doğada Yön Bulma",
+                    q: "Karıncaların yuvalarının giriş kapısı genellikle hangi yöne bakar ve toprağı hangi yöne yığarlar?",
+                    options: ["Girişi Güney'e bakar, toprağı Kuzey'e yığarlar", "Girişi Kuzey'e bakar, toprağı Güney'e yığarlar", "Girişi Doğu'ya bakar, toprağı Batı'ya yığarlar", "Girişi Batı'ya bakar, toprağı Doğu'ya yığarlar"],
+                    answer: 0,
+                    explanation: "Karıncalar soğuk kuzey rüzgarlarından korunmak için toprağı kuzeye yığar, yuva ağzını sıcak güneye açarlar."
+                },
+                {
+                    category: "Zıt Yönler",
+                    q: "Güneşin akşamları battığı yön olan Batı'nın tam karşısındaki (zıt) yön hangisidir?",
+                    options: ["Doğu", "Kuzey", "Güney", "Kuzeybatı"],
+                    answer: 0,
+                    explanation: "Doğu ile Batı birbirine zıt yönlerdir; Kuzey ile Güney de birbirinin zıttıdır."
+                },
+                {
+                    category: "Harita ve Yönler",
+                    q: "Türkiye haritasına baktığımızda Karadeniz kıyıları ülkemizin hangi yönünde yer alır?",
+                    options: ["Kuzey", "Güney", "Doğu", "Batı"],
+                    answer: 0,
+                    explanation: "Haritalarda üst taraf her zaman Kuzey'i gösterir; Karadeniz ülkemizin kuzeyindedir."
+                },
+                {
+                    category: "Günlük Yaşam",
+                    q: "Öğle vakti güneş tam tepedeyken yere diktiğimiz bir çubuğun gölgesinin en kısa olduğu an, gölge hangi yönü gösterir?",
+                    options: ["Kuzey", "Güney", "Doğu", "Batı"],
+                    answer: 0,
+                    explanation: "Öğle vaktinde güneş güneyde olduğu için çubuğun gölgesi her zaman kuzeye düşer."
+                }
+            ],
+
+            // DOĞAL VE BEŞERİ UNSURLAR: 10 Soru (Zorluk yok, sabit 10 soru)
+            dogal_beseri: [
+                {
+                    category: "Doğal Unsurlar",
+                    q: "Doğada insan eli değmeden kendiliğinden oluşan varlıklara ne ad verilir?",
+                    options: ["Doğal unsur", "Beşerî unsur", "Yapay çevre", "Teknolojik ürün"],
+                    answer: 0,
+                    explanation: "Dağ, ova, akarsu, göl ve orman gibi insan etkisi olmadan oluşan varlıklar doğal unsurdur."
+                },
+                {
+                    category: "Beşerî Unsurlar",
+                    q: "İnsanların ihtiyaçlarını karşılamak amacıyla doğayı değiştirerek yaptıkları yapılara ne ad verilir?",
+                    options: ["Beşerî unsur", "Doğal unsur", "İklim olayı", "Doğal afet"],
+                    answer: 0,
+                    explanation: "Köprü, baraj, tünel, ev ve okul gibi insan eliyle yapılan varlıklar beşerî (yapay) unsurdur."
+                },
+                {
+                    category: "Doğal ve Beşerî",
+                    q: "Aşağıdakilerden hangisi DOĞAL unsurlara örnek olarak gösterilebilir?",
+                    options: ["Van Gölü", "Boğaziçi Köprüsü", "Atatürk Barajı", "Avrasya Tüneli"],
+                    answer: 0,
+                    explanation: "Van Gölü doğada kendiliğinden oluşmuş doğal bir unsurdur; diğerleri insanlar tarafından yapılmıştır."
+                },
+                {
+                    category: "Doğal ve Beşerî",
+                    q: "Aşağıdakilerden hangisi BEŞERÎ unsurlara örnek olarak gösterilebilir?",
+                    options: ["Karayolları ve Tüneller", "Ağrı Dağı", "Fırat Nehri", "Karadeniz Ormanları"],
+                    answer: 0,
+                    explanation: "Yollar ve tüneller ulaşımı kolaylaştırmak için insanlar tarafından yapılan beşerî unsurlardır."
+                },
+                {
+                    category: "Turizm ve Unsurlar",
+                    q: "Nevşehir Kapadokya'da rüzgar ve yağmur sularının aşındırmasıyla kendiliğinden oluşan Peri Bacaları hangi unsur grubuna girer?",
+                    options: ["Doğal unsur", "Beşerî unsur", "Sanayi ürünü", "Yapay yapı"],
+                    answer: 0,
+                    explanation: "Peri Bacaları insan eli değmeden doğa olayları sonucunda oluştuğu için doğal unsurdur."
+                },
+                {
+                    category: "Beşerî Unsurlar",
+                    q: "İnsanların elektrik üretmek ve tarım alanlarını sulamak amacıyla akarsuların önüne yaptıkları dev duvarlara (yapılara) ne denir?",
+                    options: ["Baraj", "Şelale", "Vadi", "Akarsu"],
+                    answer: 0,
+                    explanation: "Barajlar insanlar tarafından inşa edilen önemli beşerî unsurlardır."
+                },
+                {
+                    category: "Doğal ve Beşerî",
+                    q: "Aşağıdaki eşleştirmelerden hangisi YANLIŞTIR?",
+                    options: [
+                        "Okul binası - Doğal unsur",
+                        "Uludağ - Doğal unsur",
+                        "Apartman - Beşerî unsur",
+                        "Kızılırmak - Doğal unsur"
+                    ],
+                    answer: 0,
+                    explanation: "Okul binası insanlar tarafından inşa edildiği için doğal değil, beşerî bir unsurdur."
+                },
+                {
+                    category: "Çevre Bilinci",
+                    q: "İnsanlar beşerî unsurları (yol, bina, fabrika) yaparken aşağıdakilerden hangisine mutlaka dikkat etmelidir?",
+                    options: [
+                        "Doğal unsurlara ve canlıların yaşam alanlarına zarar vermemeye",
+                        "Tüm ormanları kesmeye",
+                        "Akarsuları kirletmeye",
+                        "Tarım arazilerini yok etmeye"
+                    ],
+                    answer: 0,
+                    explanation: "Beşerî unsurlar inşa edilirken doğanın dengesi korunmalı ve çevreye zarar verilmemelidir."
+                },
+                {
+                    category: "Doğal Unsurlar",
+                    q: "Antalya'daki Düden Şelalesi ve Denizli'deki Pamukkale Travertenleri aşağıdakilerden hangisine örnektir?",
+                    options: ["Doğal unsurlara", "Beşerî unsurlara", "Tarihi kalelere", "Yapay havuzlara"],
+                    answer: 0,
+                    explanation: "Şelaleler ve travertenler doğanın kendiliğinden oluşturduğu eşsiz doğal unsurlardır."
+                },
+                {
+                    category: "Gözlem ve Sınıflandırma",
+                    q: "Pencereden dışarı bakan Ahmet; parktaki ağaçları, sokak lambalarını, apartmanları ve uçan kuşları görmüştür. Ahmet'in gördüklerinden hangileri beşerî unsurdur?",
+                    options: [
+                        "Sokak lambaları ve apartmanlar",
+                        "Ağaçlar ve kuşlar",
+                        "Ağaçlar ve sokak lambaları",
+                        "Kuşlar ve apartmanlar"
+                    ],
+                    answer: 0,
+                    explanation: "Sokak lambaları ve apartmanlar insan yapımı (beşerî), ağaçlar ve kuşlar ise doğaldır."
+                }
+            ],
+
+            // FEN BİLİMLERİ - DÜNYA'NIN DÖNME VE DOLANMA HAREKETLERİ: 10 Soru
+            donme_dolanma: [
+                {
+                    category: "Dönme Hareketi",
+                    q: "Dünya'nın kendi ekseni etrafında batıdan doğuya doğru yaptığı bir tam tur dönüşü ne kadar sürer?",
+                    options: ["24 saat (1 gün)", "365 gün 6 saat (1 yıl)", "30 gün (1 ay)", "12 saat"],
+                    answer: 0,
+                    explanation: "Dünya kendi ekseni etrafındaki bir tam dönüşünü 24 saatte, yani 1 günde tamamlar."
+                },
+                {
+                    category: "Dönme Hareketi Sonuçları",
+                    q: "Dünya'nın kendi ekseni etrafında dönmesinin en temel sonucu aşağıdakilerden hangisidir?",
+                    options: ["Gece ve gündüzün birbirini takip etmesi", "Mevsimlerin oluşması", "Bir yılın tamamlanması", "Artık yılın oluşması"],
+                    answer: 0,
+                    explanation: "Dünya kendi etrafında döndükçe Güneş'e bakan tarafı gündüzü, karanlıkta kalan tarafı geceyi yaşar."
+                },
+                {
+                    category: "Dolanma Hareketi",
+                    q: "Dünya'nın Güneş etrafında elips şeklindeki yörüngede yaptığı dolanma hareketi ne kadar sürer?",
+                    options: ["365 gün 6 saat (1 yıl)", "24 saat (1 gün)", "7 gün (1 hafta)", "29 gün"],
+                    answer: 0,
+                    explanation: "Dünya, Güneş etrafındaki bir tam dolanımını 365 gün 6 saatte (1 yılda) tamamlar."
+                },
+                {
+                    category: "Dolanma Hareketi Sonuçları",
+                    q: "Aşağıdakilerden hangisi Dünya'nın Güneş etrafında dolanma hareketinin sonuçlarından biridir?",
+                    options: ["Mevsimlerin oluşması", "Gece ve gündüzün oluşması", "Gün içinde gölge boylarının değişmesi", "Güneş'in doğudan doğup batıdan batması"],
+                    answer: 0,
+                    explanation: "Dünya'nın Güneş etrafında dolanması ve eksen eğikliği sonucunda İlkbahar, Yaz, Sonbahar ve Kış mevsimleri oluşur."
+                },
+                {
+                    category: "Dönme Yönü",
+                    q: "Dünya hem kendi ekseni etrafında dönerken hem de Güneş etrafında dolanırken hangi yöne doğru hareket eder?",
+                    options: ["Batıdan doğuya doğru (saat yönünün tersine)", "Doğudan batıya doğru", "Kuzeyden güneye doğru", "Güneyden kuzeye doğru"],
+                    answer: 0,
+                    explanation: "Dünya batıdan doğuya doğru döndüğü için Güneş'i sabahları doğudan doğuyormuş gibi görürüz."
+                },
+                {
+                    category: "Artık Yıl",
+                    q: "Dünya'nın Güneş etrafındaki dolanma süresinden artan 6 saatlerin 4 yılda bir toplanarak Şubat ayına 1 gün eklenmesiyle oluşan 366 günlük yıla ne ad verilir?",
+                    options: ["Artık yıl", "Işık yılı", "Yarım yıl", "Takvim yılı"],
+                    answer: 0,
+                    explanation: "Her yıl artan 6 saat, 4 yılda 24 saat (1 gün) eder ve Şubat ayı 29 gün çekerek 366 günlük 'artık yıl' oluşur."
+                },
+                {
+                    category: "Günlük Değişimler",
+                    q: "Sabah, öğle ve akşam saatlerinde gün içinde hava sıcaklığının ve cisimlerin gölge boylarının değişmesinin temel sebebi nedir?",
+                    options: ["Dünya'nın kendi ekseni etrafında dönmesi", "Dünya'nın Güneş etrafında dolanması", "Ay'ın Dünya etrafında dolanması", "Mevsimlerin değişmesi"],
+                    answer: 0,
+                    explanation: "Dünya kendi etrafında döndükçe Güneş ışınlarının geliş açısı gün içinde değişir; bu da sıcaklık ve gölge boyunu değiştirir."
+                },
+                {
+                    category: "Hareket Türleri",
+                    q: "Aşağıdaki hareketlerden hangisi Dünya'nın yaptığı iki temel harekete doğru birer benzetmedir?",
+                    options: [
+                        "Topacın kendi etrafında dönmesi (Dönme) - Koşucunun pist etrafında tur atması (Dolanma)",
+                        "Topacın durması (Dönme) - Arabanın geri gitmesi (Dolanma)",
+                        "Uçağın inmesi (Dönme) - Geminin yüzmesi (Dolanma)",
+                        "Saatin tik tak sesi (Dönme) - Yağmurun yağması (Dolanma)"
+                    ],
+                    answer: 0,
+                    explanation: "Bir cismin kendi merkezi etrafında dönmesi 'dönme', başka bir cismin çevresinde yol alması ise 'dolanma' hareketidir."
+                },
+                {
+                    category: "Güneş ve Dünya",
+                    q: "Gün boyunca gökyüzüne baktığımızda Güneş'i sabah doğuda, öğlen tepede, akşam ise batıda görmemizin nedeni nedir?",
+                    options: [
+                        "Dünya'nın kendi ekseni etrafında batıdan doğuya doğru dönmesi",
+                        "Güneş'in Dünya etrafında çok hızlı dönmesi",
+                        "Dünya'nın hareket etmeden durması",
+                        "Bulutların Güneş'i itmesi"
+                    ],
+                    answer: 0,
+                    explanation: "Güneş hareket etmez; Dünya kendi ekseni etrafında döndüğü için Güneş gökyüzünde yer değiştiriyormuş gibi görünür."
+                },
+                {
+                    category: "Ay, Dünya ve Güneş",
+                    q: "Ay, Dünya ve Güneş'in büyüklüklerini küçükten büyüğe doğru sıraladığımızda doğru sıralama hangisi olur?",
+                    options: [
+                        "Ay < Dünya < Güneş",
+                        "Dünya < Ay < Güneş",
+                        "Güneş < Dünya < Ay",
+                        "Ay < Güneş < Dünya"
+                    ],
+                    answer: 0,
+                    explanation: "En küçükleri Dünya'nın uydusu Ay, ortanca gezegenimiz Dünya, en büyükleri ise yıldızımız Güneş'tir."
+                }
+            ],
+
+            // FEN BİLİMLERİ - KAYAÇLAR VE MADENLER: 10 Soru
+            kayac_maden: [
+                {
+                    category: "Yer Kabuğu",
+                    q: "Üzerinde yaşadığımız yer kabuğunun kara tabakasını oluşturan büyük ve sert taş kütlelerine ne ad verilir?",
+                    options: ["Kayaç", "Fosil", "Maden suyu", "Bulut"],
+                    answer: 0,
+                    explanation: "Yer kabuğu kayaçlardan oluşur; kayaçlar zamanla parçalanarak kaya, taş, çakıl ve toprağa dönüşür."
+                },
+                {
+                    category: "Kayaçların Dönüşümü",
+                    q: "Kayaçların rüzgar, yağmur, akarsular ve gece-gündüz sıcaklık farkları etkisiyle parçalanması sonucu oluşan büyüklük sıralaması (büyükten küçüğe) hangisidir?",
+                    options: [
+                        "Kayaç > Kaya > Taş > Çakıl > Kum > Toprak",
+                        "Toprak > Kum > Çakıl > Taş > Kaya > Kayaç",
+                        "Taş > Kayaç > Kum > Çakıl > Kaya > Toprak",
+                        "Kaya > Kayaç > Çakıl > Taş > Toprak > Kum"
+                    ],
+                    answer: 0,
+                    explanation: "Kayaçlar dış etkenlerle ufalanarak sırasıyla kaya, taş, çakıl, kum ve en sonunda toprağı oluşturur."
+                },
+                {
+                    category: "Mineraller",
+                    q: "Kayaçların birbirinden farklı renkte, sertlikte ve parlaklıkta olmasını sağlayan, kayaçların yapısındaki doğal maddelere ne ad verilir?",
+                    options: ["Mineral", "Fosil", "Plastik", "Cam"],
+                    answer: 0,
+                    explanation: "Kayaçların yapısını oluşturan ve onlara farklı özellikler kazandıran temel yapı taşlarına mineral denir."
+                },
+                {
+                    category: "Maden Kavramı",
+                    q: "Yer altından çıkarılan ve ekonomik değeri yüksek olan (sanayide, teknolojide ve günlük yaşamda kullanılan) kayaçlara ne ad verilir?",
+                    options: ["Maden", "Çakıl taşı", "Toprak", "Kum"],
+                    answer: 0,
+                    explanation: "Altın, bakır, demir, bor ve mermer gibi ekonomik değeri olan kayaçlara maden denir."
+                },
+                {
+                    category: "Madenler ve Kullanım Alanları",
+                    q: "Elektriği çok iyi ilettiği için elektrik kablolarının yapımında ve mutfak eşyalarında yaygın olarak kullanılan maden hangisidir?",
+                    options: ["Bakır", "Mermer", "Taş kömürü", "Linyit"],
+                    answer: 0,
+                    explanation: "Bakır, elektriği ve ısıyı çok iyi ileten, kolay işlenebilen değerli bir madendir."
+                },
+                {
+                    category: "Madenlerimiz",
+                    q: "Dünya rezervinin yaklaşık %70'inden fazlası ülkemizde bulunan ve roket yakıtından cam yapımına, deterjandan seramiğe kadar pek çok alanda kullanılan stratejik maden hangisidir?",
+                    options: ["Bor", "Altın", "Gümüş", "Kömür"],
+                    answer: 0,
+                    explanation: "Türkiye, dünya bor rezervlerinin büyük çoğunluğuna sahip olan en önemli ülkedir."
+                },
+                {
+                    category: "Madenler ve Kullanım Alanları",
+                    q: "İnşaat sektöründe binaların temelinde, köprülerde, tren raylarında ve otomobil yapımında sağlamlığı nedeniyle en çok kullanılan maden hangisidir?",
+                    options: ["Demir", "Altın", "Mermer", "Tuz"],
+                    answer: 0,
+                    explanation: "Demir, yüksek dayanıklılığı sayesinde inşaat ve ağır sanayinin temel madenidir."
+                },
+                {
+                    category: "Enerji Madenleri",
+                    q: "Isınma amacıyla evlerde ve elektrik üretmek için termik santrallerde yakıt olarak kullanılan madenler hangileridir?",
+                    options: ["Taş kömürü ve Linyit", "Altın ve Gümüş", "Mermer ve Bor", "Bakır ve Krom"],
+                    answer: 0,
+                    explanation: "Taş kömürü ve linyit, enerji üretiminde ve ısınmada kullanılan önemli yakıt madenleridir."
+                },
+                {
+                    category: "Madenler ve Kullanım Alanları",
+                    q: "Mutfak tezgâhlarında, banyolarda, heykellerde ve cami-saray gibi tarihi yapıların süslemelerinde kullanılan parlak ve sert maden hangisidir?",
+                    options: ["Mermer", "Taş kömürü", "Linyit", "Kükürt"],
+                    answer: 0,
+                    explanation: "Mermer, kesilip parlatılabilen ve yapı/dekorasyon alanında sıkça kullanılan değerli bir madendir."
+                },
+                {
+                    category: "Madenler ve Kullanım Alanları",
+                    q: "Kolay paslanmadığı ve parlak olduğu için çatal-kaşık, tencere ve otomobil parçalarının kaplanmasında kullanılan maden hangisidir?",
+                    options: ["Krom", "Linyit", "Taş kömürü", "Kum"],
+                    answer: 0,
+                    explanation: "Krom, paslanmaz çelik üretiminde ve metallerin parlak kalması için kaplamada kullanılır."
+                }
+            ],
+
+            // FEN BİLİMLERİ - FOSİLLER: 10 Soru
+            fosiller: [
+                {
+                    category: "Fosil Kavramı",
+                    q: "Milyonlarca yıl önce yaşamış bitki ve hayvan kalıntılarının ya da izlerinin kayaçlar içinde taşlaşarak günümüze kadar ulaşmış haline ne ad verilir?",
+                    options: ["Fosil", "Mineral", "Maden", "Çakıl"],
+                    answer: 0,
+                    explanation: "Çok uzun yıllar önce yaşamış canlıların kayaçlar arasında korunmuş kalıntı ve izlerine fosil denir."
+                },
+                {
+                    category: "Fosil Oluşumu",
+                    q: "Ölen bir canlının fosilleşebilmesi için en temel şart aşağıdakilerden hangisidir?",
+                    options: [
+                        "Hava (oksijen) ile temasının hemen kesilerek üzerinin toprak, kum veya çamurla örtülmesi",
+                        "Güneş ışığı altında açıkta kalması",
+                        "Rüzgarla sürekli savrulması",
+                        "Yırtıcı hayvanlar tarafından parçalanması"
+                    ],
+                    answer: 0,
+                    explanation: "Canlı kalıntısının çürüyüp yok olmaması için üzerinin hızla örtülüp hava ile temasının kesilmesi gerekir."
+                },
+                {
+                    category: "Fosil Ortamları",
+                    q: "Canlı kalıntıları aşağıdakilerden hangisinin içinde bozulmadan milyonlarca yıl boyunca fosilleşebilir?",
+                    options: [
+                        "Tortul kayaçlar, buzullar ve ağaç reçinesi (kehribar)",
+                        "Sadece açık deniz yüzeyi",
+                        "Rüzgarlı tepeler",
+                        "Yağmur bulutları"
+                    ],
+                    answer: 0,
+                    explanation: "Tortul kayaç tabakaları, buzullar ve çam ağaçlarının salgıladığı reçine (kehribar) mükemmel fosil koruyucularıdır."
+                },
+                {
+                    category: "Fosillerin Bilime Katkısı",
+                    q: "Fosilleri inceleyen bilim insanları (paleontologlar) fosillere bakarak aşağıdakilerden hangisi hakkında bilgi EDİNEMEZ?",
+                    options: [
+                        "Canlının gelecekte hangi renk olacağı",
+                        "Geçmişte hangi canlıların yaşadığı ve neslinin tükendiği",
+                        "Bölgenin milyonlarca yıl önceki iklimi ve coğrafi yapısı",
+                        "Canlıların beslenme şekilleri ve büyüklükleri"
+                    ],
+                    answer: 0,
+                    explanation: "Fosiller geçmiş dönemlerdeki canlılar ve yeryüzünün eski iklimi hakkında bilgi verir, geleceği göstermez."
+                },
+                {
+                    category: "Fosil Bilimi",
+                    q: "Fosilleri inceleyen bilim dalına ve bu alanda çalışan bilim insanlarına ne ad verilir?",
+                    options: [
+                        "Paleontoloji - Paleontolog",
+                        "Astronomi - Astronom",
+                        "Biyoloji - Biyolog",
+                        "Coğrafya - Coğrafyacı"
+                    ],
+                    answer: 0,
+                    explanation: "Fosil bilimine paleontoloji, fosil bilimcilerine ise paleontolog denir."
+                },
+                {
+                    category: "Fosil Çeşitleri",
+                    q: "Bir dinozorun çamur üzerinde bıraktığı ayak izinin zamanla taşlaşması hangi tür fosile örnektir?",
+                    options: ["İz fosili", "Reçine fosili", "Buzul fosili", "Yaprak fosili"],
+                    answer: 0,
+                    explanation: "Canlıların bıraktığı ayak, sürünme veya yuva izlerinin taşlaşmasıyla oluşan fosillere iz fosili denir."
+                },
+                {
+                    category: "Fosilleşme Süresi",
+                    q: "Bir canlı kalıntısının fosil sayılabilmesi için üzerinden ne kadar zaman geçmiş olması gerekir?",
+                    options: ["Milyonlarca yıl (çok uzun zaman)", "1 hafta", "1 yıl", "10 yıl"],
+                    answer: 0,
+                    explanation: "Fosilleşme çok yavaş gerçekleşen bir doğa olayıdır ve milyonlarca yıllık bir süreç gerektirir."
+                },
+                {
+                    category: "Yeryüzü Değişimi",
+                    q: "Yüksek bir dağın zirvesinde yapılan kazılarda balık ve deniz kabuğu fosillerine rastlanması bize neyi kanıtlar?",
+                    options: [
+                        "O dağın bulunduğu yerin milyonlarca yıl önce deniz tabanı olduğunu",
+                        "Balıkların dağlara tırmanabildiğini",
+                        "İnsanların balıkları dağa taşıdığını",
+                        "Dağlarda hiç kayaç bulunmadığını"
+                    ],
+                    answer: 0,
+                    explanation: "Dağ zirvelerinde deniz canlısı fosillerinin bulunması, yeryüzünün zamanla değiştiğini ve oranın eskiden deniz olduğunu gösterir."
+                },
+                {
+                    category: "Fosil Yakıtlar",
+                    q: "Milyonlarca yıl önce yaşamış bitki ve hayvan kalıntılarının yer altında yüksek basınç ve sıcaklık altında kalmasıyla oluşan enerji kaynaklarına ne denir?",
+                    options: ["Fosil yakıtlar (Kömür, Petrol, Doğal gaz)", "Güneş enerjisi", "Rüzgar enerjisi", "Su enerjisi"],
+                    answer: 0,
+                    explanation: "Taş kömürü, linyit, petrol ve doğal gaz eski canlı kalıntılarından oluşan fosil yakıtlardır."
+                },
+                {
+                    category: "Canlı Bölümleri",
+                    q: "Hayvanların hangi kısımları yumuşak dokularına göre çürümeye daha dayanıklı olduğu için daha kolay fosilleşir?",
+                    options: ["Kemik, diş ve kabukları", "Deri ve kasları", "Gözleri", "Tüyleri"],
+                    answer: 0,
+                    explanation: "Yumuşak dokular çabuk çürürken; kemik, diş ve sert kabuklar milyonlarca yıl bozulmadan fosilleşebilir."
+                }
+            ],
+
+            // FEN BİLİMLERİ - BESİN İÇERİKLERİ: 10 Soru
+            besin_icerikleri: [
+                {
+                    category: "Karbonhidratlar",
+                    q: "Vücudumuzun günlük hareketleri ve beyin faaliyetleri için İLK SIRADA kullandığı temel enerji verici besin içeriği hangisidir?",
+                    options: ["Karbonhidratlar", "Proteinler", "Vitaminler", "Su ve Mineraller"],
+                    answer: 0,
+                    explanation: "Ekmek, makarna, pirinç, patates ve meyvelerde bolca bulunan karbonhidratlar vücudumuzun ilk enerji kaynağıdır."
+                },
+                {
+                    category: "Proteinler",
+                    q: "Vücudumuzda büyümeyi, gelişmeyi, yaraların iyileşmesini ve kırılan kemiklerin kaynamasını sağlayan yapıcı-onarıcı besin içeriği hangisidir?",
+                    options: ["Proteinler", "Karbonhidratlar", "Yağlar", "Vitaminler"],
+                    answer: 0,
+                    explanation: "Et, süt, yumurta, balık ve kuru baklagillerde bol bulunan proteinler vücudumuzun yapıcı ve onarıcısıdır."
+                },
+                {
+                    category: "Yağlar",
+                    q: "Karbonhidratların yetersiz kaldığı durumlarda ikinci sırada enerji veren, vücudu soğuktan ve darbelerden koruyan besin içeriği hangisidir?",
+                    options: ["Yağlar", "Vitaminler", "Mineraller", "Su"],
+                    answer: 0,
+                    explanation: "Zeytin, ceviz, fındık, tereyağı ve ayçiçeğinde bol bulunan yağlar enerji verir ve organlarımızı darbelere karşı korur."
+                },
+                {
+                    category: "Vitaminler",
+                    q: "Vücudumuzun hastalıklara karşı direncini artıran ve meyve-sebzelerde bolca bulunan düzenleyici besin içeriği hangisidir?",
+                    options: ["Vitaminler", "Karbonhidratlar", "Yağlar", "Proteinler"],
+                    answer: 0,
+                    explanation: "Vitaminler bağışıklık sistemimizi güçlendirir ve vücudumuzdaki yaşamsal olayları düzenler."
+                },
+                {
+                    category: "Su ve Mineraller",
+                    q: "Vücudumuzun yaklaşık %70'ini oluşturan, tüm besinlerde bulunan ve vücut ısımızı dengeleyen düzenleyici madde hangisidir?",
+                    options: ["Su", "Yağ", "Karbonhidrat", "Protein"],
+                    answer: 0,
+                    explanation: "Su ve mineraller tüm besinlerde bulunur ve vücudumuzda düzenleyici olarak görev yapar."
+                },
+                {
+                    category: "Karbonhidrat Kaynakları",
+                    q: "Aşağıdaki besinlerden hangisi karbonhidrat bakımından en zengindir?",
+                    options: ["Ekmek, makarna ve patates", "Yumurta, tavuk ve peynir", "Zeytinyağı ve tereyağı", "Maden suyu ve tuz"],
+                    answer: 0,
+                    explanation: "Tahıllar (buğday, pirinç, mısır) ve patates gibi besinler karbonhidrat deposudur."
+                },
+                {
+                    category: "Protein Kaynakları",
+                    q: "Büyüme çağındaki çocukların boylarının uzaması ve kaslarının gelişmesi için aşağıdaki besinlerden hangisini düzenli tüketmesi gerekir?",
+                    options: ["Süt, yoğurt, yumurta ve balık", "Sadece şekerleme ve çikolata", "Asitli içecekler", "Sadece cips ve kızartma"],
+                    answer: 0,
+                    explanation: "Hayvansal ve bitkisel protein kaynakları büyüme ve gelişme için vazgeçilmezdir."
+                },
+                {
+                    category: "Yağların Tespiti",
+                    q: "Ceviz içi veya ayçiçeği çekirdeğini beyaz bir kağıda sürttüğümüzde kağıdın şeffaflaşması o besinde hangi içeriğin bol olduğunu kanıtlar?",
+                    options: ["Yağ", "Protein", "Su", "Mineral"],
+                    answer: 0,
+                    explanation: "Yağlı besinler kağıda sürüldüğünde ışığı geçiren yarı saydam bir leke bırakır."
+                },
+                {
+                    category: "Mineraller",
+                    q: "Kemiklerimizin ve dişlerimizin sertleşip güçlenmesini sağlayan ve süt ürünlerinde bolca bulunan mineral hangisidir?",
+                    options: ["Kalsiyum", "Demir", "İyot", "Potasyum"],
+                    answer: 0,
+                    explanation: "Kalsiyum minerali kemik ve diş sağlığımız için çok önemlidir."
+                },
+                {
+                    category: "Dengeli Beslenme",
+                    q: "Vücudumuzun ihtiyacı olan karbonhidrat, protein, yağ, vitamin, su ve minerallerden her gün yeterli miktarda almaya ne ad verilir?",
+                    options: ["Dengeli ve düzenli beslenme", "Tek yönlü beslenme", "Obezite", "Besin israfı"],
+                    answer: 0,
+                    explanation: "Sağlıklı bir yaşam için her besin grubundan ihtiyacımız kadar tüketmeye dengeli beslenme denir."
+                }
+            ],
+
+            // FEN BİLİMLERİ - ALKOL VE SİGARANIN ZARARLARI: 10 Soru
+            alkol_sigara: [
+                {
+                    category: "Sigaranın Zararları",
+                    q: "Sigara dumanında bulunan ve bağımlılık yapıcı etkisi olan zararlı madde aşağıdakilerden hangisidir?",
+                    options: ["Nikotin", "Oksijen", "Vitamin", "Kalsiyum"],
+                    answer: 0,
+                    explanation: "Sigarada bulunan nikotin maddesi kişide bağımlılık oluşturur ve vücuda büyük zarar verir."
+                },
+                {
+                    category: "Solunum Sistemi",
+                    q: "Sigara kullanımı vücudumuzda en çok hangi organımıza doğrudan zarar vererek nefes darlığı ve ciddi hastalıklara yol açar?",
+                    options: ["Akciğerlerimize", "Kulaklarımıza", "Saçlarımıza", "Tırnaklarımıza"],
+                    answer: 0,
+                    explanation: "Solunan sigara dumanı doğrudan akciğerlere giderek solunum yollarını tıkar ve akciğer sağlığını bozar."
+                },
+                {
+                    category: "Pasif İçicilik",
+                    q: "Kendisi sigara içmediği halde sigara içilen ortamlarda bulunarak dumanını soluyan kişilere ne ad verilir?",
+                    options: ["Pasif içici", "Aktif içici", "Sporcu", "Sağlıklı birey"],
+                    answer: 0,
+                    explanation: "Pasif içiciler de sigara dumanındaki zehirli gazları soludukları için en az sigara içenler kadar zarar görürler."
+                },
+                {
+                    category: "Alkolün Zararları",
+                    q: "Alkol kullanımı vücudumuzda en çok hangi organımıza zarar vererek görevini yapmasını engeller?",
+                    options: ["Karaciğerimize", "Dişlerimize", "Göz kapaklarımıza", "Parmaklarımıza"],
+                    answer: 0,
+                    explanation: "Vücuda alınan zararlı maddeleri temizlemekle görevli olan karaciğer, alkolden en çok etkilenen organdır."
+                },
+                {
+                    category: "Sinir Sistemi ve Denge",
+                    q: "Alkol tüketen bir kişide aşağıdakilerden hangisi görülür?",
+                    options: [
+                        "Beynin sağlıklı düşünme yeteneği zayıflar, denge ve refleksler bozulur",
+                        "Hafızası daha da güçlenir",
+                        "Dikkat ve odaklanma becerisi artar",
+                        "Vücut direnci yükselir"
+                    ],
+                    answer: 0,
+                    explanation: "Alkol merkezi sinir sistemini olumsuz etkileyerek görme, konuşma, denge ve karar verme becerilerini bozar."
+                },
+                {
+                    category: "Trafik ve Güvenlik",
+                    q: "Alkollü araç kullanmanın trafik kazalarına yol açmasının en temel nedeni nedir?",
+                    options: [
+                        "Sürücünün reflekslerinin yavaşlaması ve dikkatini kaybederek doğru karar verememesi",
+                        "Aracın yakıtının çabuk bitmesi",
+                        "Yolların daha kaygan hale gelmesi",
+                        "Trafik ışıklarının renk değiştirmesi"
+                    ],
+                    answer: 0,
+                    explanation: "Alkol, sürücünün tepki süresini uzatır ve tehlikeleri geç fark etmesine yol açarak kazalara sebep olur."
+                },
+                {
+                    category: "Sağlıklı Yaşam",
+                    q: "Kapalı alanlarda (okul, hastane, restoran, toplu taşıma) sigara içilmesinin yasaklanmasının temel amacı nedir?",
+                    options: [
+                        "İnsanların temiz hava soluma hakkını korumak ve pasif içiciliği önlemek",
+                        "Binaların duvarlarının kirlenmesini önlemek",
+                        "Elektrik tasarrufu sağlamak",
+                        "Gürültüyü azaltmak"
+                    ],
+                    answer: 0,
+                    explanation: "Yasal düzenlemelerle kapalı alanlarda sigara yasaklanarak toplum sağlığı ve temiz hava hakkı korunmaktadır."
+                },
+                {
+                    category: "Duyu Organları",
+                    q: "Uzun süre sigara kullanan kişilerde hangi duyu organlarının sağlıklı çalışma yeteneği zamanla azalır?",
+                    options: ["Tat ve koku alma duyuları", "Sadece işitme duyusu", "Sadece denge duyusu", "Hiçbir duyu organı etkilenmez"],
+                    answer: 0,
+                    explanation: "Sigara dumanı dildeki tat tomurcuklarına ve burundaki koku alma hücrelerine zarar verir."
+                },
+                {
+                    category: "Toplumsal ve Ekonomik Zarar",
+                    q: "Alkol ve sigara bağımlılığı insan sağlığının yanı sıra aşağıdakilerden hangisine de zarar verir?",
+                    options: [
+                        "Aile bütçesine ve toplumsal huzura",
+                        "Sadece hava durumuna",
+                        "Mevsimlerin süresine",
+                        "Gezegenlerin hareketine"
+                    ],
+                    answer: 0,
+                    explanation: "Zararlı alışkanlıklar hem kişinin sağlığını bozar hem de aile ekonomisine ve çevreye maddi-manevi zarar verir."
+                },
+                {
+                    category: "Sağlıklı Kararlar",
+                    q: "Sağlıklı bir yaşam sürmek ve zararlı alışkanlıklardan korunmak için aşağıdakilerden hangisini yapmalıyız?",
+                    options: [
+                        "Düzenli spor yapmalı, sağlıklı beslenmeli ve sigara dumanı olan ortamlardan uzak durmalıyız",
+                        "Merak edip zararlı maddeleri denemeliyiz",
+                        "Kapalı ortamlarda duman solumalıyız",
+                        "Günde sadece bir öğün yemek yemeliyiz"
+                    ],
+                    answer: 0,
+                    explanation: "Spor yapmak, dengeli beslenmek ve zararlı ortamlardan uzak durmak sağlığımızı korumanın en etkili yoludur."
+                }
+            ],
+
+            // FEN BİLİMLERİ - KUVVETİN ETKİLERİ: 10 Soru
+            kuvvet_etkileri: [
+                {
+                    category: "Kuvvet Nedir?",
+                    q: "Duran bir cismi hareket ettiren, hareket halindeki cismi hızlandıran, yavaşlatan, durduran veya yönünü ve şeklini değiştiren etkiye ne ad verilir?",
+                    options: ["Kuvvet", "Işık", "Ses", "Sıcaklık"],
+                    answer: 0,
+                    explanation: "İtme ve çekme şeklinde uygulanan bu etkiye kuvvet denir."
+                },
+                {
+                    category: "Hızlandırıcı Etki",
+                    q: "Salıncakta sallanan arkadaşımızı arkasından hareket yönünde ittiğimizde salıncağın hareketinde nasıl bir değişim olur?",
+                    options: ["Hızlanır", "Yavaşlar", "Durur", "Şekli değişir"],
+                    answer: 0,
+                    explanation: "Hareket eden bir cisme hareketiyle aynı yönde kuvvet uygulanırsa cisim hızlanır."
+                },
+                {
+                    category: "Yavaşlatıcı ve Durdurucu Etki",
+                    q: "Kırmızı ışığı gören bir sürücünün frene basması araca nasıl bir kuvvet uygular?",
+                    options: [
+                        "Hareket yönüne zıt yönde kuvvet uygulayarak aracı yavaşlatır ve durdurur",
+                        "Aracı daha da hızlandırır",
+                        "Aracın havalanmasını sağlar",
+                        "Aracın rengini değiştirir"
+                    ],
+                    answer: 0,
+                    explanation: "Hareket yönüne ters (zıt) yönde uygulanan kuvvet cisimleri yavaşlatır ve durdurur."
+                },
+                {
+                    category: "Yön Değiştirme",
+                    q: "Tenis maçında kendine doğru gelen topa raketiyle vuran bir sporcu topa kuvvetin hangi etkisini uygulamış olur?",
+                    options: ["Yön değiştirme", "Şekil değiştirme", "Durdurma", "Isıtma"],
+                    answer: 0,
+                    explanation: "Raketle vurulan topun hareket yönü değişerek karşı sahaya gider."
+                },
+                {
+                    category: "Şekil Değiştirme",
+                    q: "Aşağıdaki olaylardan hangisinde kuvvetin cisimler üzerindeki ŞEKİL DEĞİŞTİRİCİ etkisine örnek vardır?",
+                    options: [
+                        "Oyun hamurunu elimizle sıkarak yuvarlamak",
+                        "Yerde duran topa ayağımızla vurmak",
+                        "Hareket eden bisikletin frenine basmak",
+                        "Kaydıraktan kayan çocuğu itmek"
+                    ],
+                    answer: 0,
+                    explanation: "Oyun hamuruna kuvvet uygulandığında biçimi (şekli) değişir."
+                },
+                {
+                    category: "Esnek Cisimler",
+                    q: "Kuvvet uygulandığında şekli değişen, kuvvet ortadan kalktığında ise tekrar eski haline dönebilen cisimlere ne ad verilir?",
+                    options: ["Esnek cisimler (Sünger, paket lastiği, yay)", "Berk (sert) cisimler (Taş, cam bardak)", "Sıvı maddeler", "Gaz maddeler"],
+                    answer: 0,
+                    explanation: "Sünger, yay ve paket lastiği esnek cisimlerdir; kuvvet kalkınca eski şekillerine dönerler."
+                },
+                {
+                    category: "Hızlanma ve Yavaşlama",
+                    q: "Yukarı doğru havaya atılan bir topun önce yavaşlayıp durması, sonra aşağı doğru hızlanarak düşmesinin sebebi hangi kuvvettir?",
+                    options: ["Yer çekimi kuvveti", "Rüzgar kuvveti", "Mıknatıs kuvveti", "Su kaldırma kuvveti"],
+                    answer: 0,
+                    explanation: "Yer çekimi kuvveti yukarı çıkan cismi yavaşlatır, aşağı düşen cismi ise hızlandırır."
+                },
+                {
+                    category: "Tehlikeli Hareketler",
+                    q: "Hızla dönen bir vantilatör pervanesini veya hareket halindeki bir arabayı elimizle durdurmaya çalışmak neden tehlikelidir?",
+                    options: [
+                        "Hızlı hareket eden cisimler büyük bir enerjiye sahip olduğu için yaralanmalara yol açabilir",
+                        "Cisimler çok hafif olduğu için",
+                        "Kuvvet uygulamak cisimleri ısıttığı için",
+                        "Pervane durunca odanın karanlık olacağı için"
+                    ],
+                    answer: 0,
+                    explanation: "Hızla hareket eden veya dönen cisimleri dokunarak durdurmaya çalışmak ciddi kazalara sebep olur."
+                },
+                {
+                    category: "İtme ve Çekme",
+                    q: "Aşağıdaki günlük yaşam olaylarından hangisinde ÇEKME kuvveti uygulanmaktadır?",
+                    options: [
+                        "Kapalı olan çekmeceyi açmak",
+                        "Market arabasını ileri doğru sürmek",
+                        "Duvara çivi çakmak",
+                        "Bilgisayar tuşuna basmak"
+                    ],
+                    answer: 0,
+                    explanation: "Çekmeceyi açarken kendimize doğru çekme kuvveti uygularız; diğerlerinde itme kuvveti vardır."
+                },
+                {
+                    category: "Kuvvetin Etkileri",
+                    q: "Kaleci, kalesine doğru hızla gelen futbol topunu elleriyle tutarak yakalamıştır. Kalecinin topa uyguladığı kuvvet hangi etkiyi oluşturmuştur?",
+                    options: ["Durdurma etkisi", "Hızlandırma etkisi", "Döndürme etkisi", "Uzama etkisi"],
+                    answer: 0,
+                    explanation: "Hareket halindeki topu yakalayarak hareketsiz hale getirmek kuvvetin durdurma etkisidir."
+                }
+            ],
+
+            // TÜRKÇE - SÖZCÜKTE ANLAM: 10 Soru
+            sozcukte_anlam: [
+                {
+                    category: "Gerçek ve Mecaz Anlam",
+                    q: "Aşağıdaki cümlelerin hangisinde 'soğuk' sözcüğü GERÇEK anlamıyla kullanılmıştır?",
+                    options: [
+                        "Kışın kar yağınca hava iyice soğuk oldu.",
+                        "Yeni gelen arkadaşına çok soğuk davrandı.",
+                        "Söylediği soğuk espriye kimse gülmedi.",
+                        "Bu fikre başından beri soğuk bakıyor."
+                    ],
+                    answer: 0,
+                    explanation: "Burada 'soğuk' sözcüğü sıcaklığın düşük olması anlamına gelen gerçek (temel) anlamıyla kullanılmıştır."
+                },
+                {
+                    category: "Mecaz Anlam",
+                    q: "'Öğretmenimizin tatlı sözleri hepimizi çok mutlu etti.' cümlesinde altı çizili 'tatlı' sözcüğü hangi anlamda kullanılmıştır?",
+                    options: ["Mecaz anlam", "Gerçek anlam", "Terim anlam", "Sesteş anlam"],
+                    answer: 0,
+                    explanation: "Sözlerin şekerli olması mümkün değildir; burada 'güzel, sevimli, gönül alıcı' anlamında mecaz olarak kullanılmıştır."
+                },
+                {
+                    category: "Eş Anlamlı Sözcükler",
+                    q: "Aşağıdaki sözcük çiftlerinden hangisi EŞ ANLAMLI (anlamdaş) değildir?",
+                    options: ["Büyük - Küçük", "Okul - Mektep", "Öğrenci - Talebe", "Yıl - Sene"],
+                    answer: 0,
+                    explanation: "Büyük ve küçük sözcükleri eş anlamlı değil, zıt (karşıt) anlamlıdır; diğer ikililer eş anlamlıdır."
+                },
+                {
+                    category: "Zıt Anlamlı Sözcükler",
+                    q: "'İleri' sözcüğünün zıt (karşıt) anlamlısı aşağıdakilerden hangisidir?",
+                    options: ["Geri", "Ön", "Yukarı", "Dışarı"],
+                    answer: 0,
+                    explanation: "'İleri' sözcüğünün zıt anlamlısı 'geri'dir."
+                },
+                {
+                    category: "Sesteş (Eş Sesli) Sözcükler",
+                    q: "Yazılışları ve okunuşları aynı olduğu halde anlamları farklı olan sözcüklere sesteş (eş sesli) sözcük denir. Buna göre hangisi sesteştir?",
+                    options: ["Yüz (sayı / insan yüzü / denizde yüzmek)", "Kalem", "Defter", "Kitap"],
+                    answer: 0,
+                    explanation: "'Yüz' sözcüğü 100 sayısı, çehre ve suda yüzme eylemi gibi farklı anlamlara geldiği için sesteştir."
+                },
+                {
+                    category: "Terim Anlam",
+                    q: "Aşağıdaki cümlelerin hangisinde 'perde' sözcüğü tiyatro ile ilgili TERİM anlamıyla kullanılmıştır?",
+                    options: [
+                        "Oyunun ikinci perdesi büyük alkış aldı.",
+                        "Sabah olunca pencerenin perdesini açtık.",
+                        "Gözüne bir perde inmiş gibi bakıyordu.",
+                        "Sesinin perdesi birden yükseldi."
+                    ],
+                    answer: 0,
+                    explanation: "Tiyatro eserinin bölümlerine 'perde' denmesi, tiyatro sanatına ait terim anlamdır."
+                },
+                {
+                    category: "Eş Anlamlı Sözcükler",
+                    q: "'Bütün sınıf arkadaşlarımız pikniğe katılmak için erkenden hazırlandı.' cümlesindeki 'bütün' sözcüğünün eş anlamlısı hangisidir?",
+                    options: ["Tüm", "Bazı", "Birkaç", "Yarım"],
+                    answer: 0,
+                    explanation: "'Bütün' sözcüğünün eş anlamlısı 'tüm'dür."
+                },
+                {
+                    category: "Zıt Anlamlı Sözcükler",
+                    q: "Aşağıdaki sözcüklerden hangisinin zıt anlamlısı YOKTUR?",
+                    options: ["Kalem", "Uzun", "Açık", "Zengin"],
+                    answer: 0,
+                    explanation: "Somut nesne adlarının çoğu (kalem, masa, ağaç gibi) zıt anlam almaz; uzun-kısa, açık-kapalı, zengin-fakir zıt anlamlıdır."
+                },
+                {
+                    category: "Sesteş Sözcükler",
+                    q: "'Bahçedeki ağaçların dalları çiçek açtı.' cümlesindeki 'dal' sözcüğünün sesteş olduğu diğer kullanım hangisidir?",
+                    options: [
+                        "Havuza balıklama daldı.",
+                        "Ağacın en üst dalına kuş kondu.",
+                        "İnce bir dal kırıldı.",
+                        "Dal budak saldı."
+                    ],
+                    answer: 0,
+                    explanation: "Suya batma hareketi olan 'dalmak' fiili, ağacın kolu olan 'dal' sözcüğüyle sesteştir."
+                },
+                {
+                    category: "Sözcükte Anlam",
+                    q: "Aşağıdaki cümlelerin hangisinde 'kırmak' sözcüğü 'başkasının kalbini üzmek' anlamında kullanılmıştır?",
+                    options: [
+                        "Söylediği kırıcı sözlerle arkadaşının kalbini kırdı.",
+                        "Düşen bardak yere çarpıp kırıldı.",
+                        "Cevizleri taşla kırıp tabağa koydu.",
+                        "Bisikletin gidonu kaza sonrası kırıldı."
+                    ],
+                    answer: 0,
+                    explanation: "'Kalbi kırmak' ifadesi birini incitmek ve üzmek anlamında mecaz bir kullanımdır."
+                }
+            ],
+
+            // TÜRKÇE - CÜMLEDE ANLAM: 10 Soru
+            cumlede_anlam: [
+                {
+                    category: "Sebep - Sonuç Cümlesi",
+                    q: "Aşağıdaki cümlelerin hangisinde NEDEN (SEBEP) - SONUÇ ilişkisi vardır?",
+                    options: [
+                        "Yağmur çok yağdığı için okul bahçesi su doldu.",
+                        "Kitap okumayı çok severim.",
+                        "Yarın teyzemlere gideceğiz.",
+                        "Bahçedeki çiçekler açtı."
+                    ],
+                    answer: 0,
+                    explanation: "Bahçenin su dolmasının nedeni (sebebi) yağmurun çok yağmasıdır."
+                },
+                {
+                    category: "Amaç - Sonuç Cümlesi",
+                    q: "Aşağıdaki cümlelerin hangisinde AMAÇ - SONUÇ ilişkisi vardır?",
+                    options: [
+                        "Sınavdan yüksek not almak için çok çalıştı.",
+                        "Hava soğuk olduğu için kalın mont giydi.",
+                        "Kapı çalınca yerinden kalktı.",
+                        "Çok koştuğu için yoruldu."
+                    ],
+                    answer: 0,
+                    explanation: "Çok çalışmasının amacı yüksek not almaktır ('...mak için' amacı gösterir)."
+                },
+                {
+                    category: "Karşılaştırma Cümlesi",
+                    q: "Aşağıdaki cümlelerin hangisinde KARŞILAŞTIRMA yapılmıştır?",
+                    options: [
+                        "Bu kitap, okuduğum diğer kitaplardan daha sürükleyiciydi.",
+                        "Güneş doğudan doğar.",
+                        "Annem akşam yemek hazırladı.",
+                        "Kedi pencerenin önünde uyuyor."
+                    ],
+                    answer: 0,
+                    explanation: "Bu kitap ile diğer kitaplar 'daha sürükleyici olma' yönüyle karşılaştırılmıştır."
+                },
+                {
+                    category: "Öznel - Nesnel İfadeler",
+                    q: "Başkasına göre değişmeyen, kanıtlanabilen yargılara nesnel; kişisel duygu ve düşünceleri içeren yargılara öznel yargı denir. Hangisi ÖZNELDİR?",
+                    options: [
+                        "Türkiye'nin en güzel şehri bence harika bir yerdir.",
+                        "Ankara, Türkiye'nin başkentidir.",
+                        "Bir yılda on iki ay vardır.",
+                        "Su yüz derecede kaynar."
+                    ],
+                    answer: 0,
+                    explanation: "'En güzel şehir' ve 'harika' ifadeleri kişiden kişiye değişen öznel görüşlerdir."
+                },
+                {
+                    category: "Öznel - Nesnel İfadeler",
+                    q: "Aşağıdaki cümlelerden hangisi NESNEL bir yargıdır?",
+                    options: [
+                        "İstiklal Marşı'mız on kıtadan oluşur.",
+                        "Bu hikaye çok heyecanlı ve etkileyiciydi.",
+                        "Kırmızı en güzel renktir.",
+                        "Bugünkü sınav bence çok kolaydı."
+                    ],
+                    answer: 0,
+                    explanation: "İstiklal Marşı'nın 10 kıta olması herkesçe bilinen ve doğrulanabilen nesnel bir bilgidir."
+                },
+                {
+                    category: "Koşul (Şart) Cümlesi",
+                    q: "Aşağıdaki cümlelerin hangisinde bir KOŞUL (ŞART) anlamı vardır?",
+                    options: [
+                        "Ödevlerini zamanında bitirirsen akşam oyun oynayabilirsin.",
+                        "Dün akşam erken uyudum.",
+                        "Manavdan iki kilo elma aldık.",
+                        "Kuşlar gökyüzünde uçuyor."
+                    ],
+                    answer: 0,
+                    explanation: "Oyun oynamanın koşulu (şartı), ödevlerin zamanında bitirilmesidir."
+                },
+                {
+                    category: "Cümlede Anlam",
+                    q: "'Çalışmadan başarıya ulaşmak, ekmeden hasat beklemeye benzer.' cümlesiyle anlatılmak istenen ana düşünce nedir?",
+                    options: [
+                        "Emek vermeden ve çalışmadan başarılı olunamaz.",
+                        "Tarla sürmek çok zor bir iştir.",
+                        "Hasat zamanı erken kalkılmalıdır.",
+                        "Başarı şans işidir."
+                    ],
+                    answer: 0,
+                    explanation: "Cümle, emek harcamadan sonuç alınamayacağını vurgulamaktadır."
+                },
+                {
+                    category: "Cümlede Anlam",
+                    q: "Aşağıdaki cümlelerin hangisinde VARSAYIM anlamı vardır?",
+                    options: [
+                        "Diyelim ki yarın okul tatil oldu, ne yaparsın?",
+                        "Sabah erkenden uyandım.",
+                        "Çantamı hazırlayıp okula gittim.",
+                        "Öğretmenimiz yeni konu anlattı."
+                    ],
+                    answer: 0,
+                    explanation: "'Diyelim ki' ifadesi, henüz gerçekleşmemiş bir durumu olmuş gibi kabul etme (varsayım) anlamı taşır."
+                },
+                {
+                    category: "Cümlede Anlam",
+                    q: "'Gözlerini dört açarak yolu dikkatlice kontrol etti.' cümlesindeki 'gözlerini dört açmak' deyimi ne anlama gelir?",
+                    options: ["Çok dikkatli ve uyanık davranmak", "Gözlerini ovuşturmak", "Uykuya dalmak", "Gözlük takmak"],
+                    answer: 0,
+                    explanation: "'Gözlerini dört açmak' deyimi çok dikkatli olmak, hiçbir şeyi kaçırmamak anlamına gelir."
+                },
+                {
+                    category: "Cümlede Anlam",
+                    q: "Aşağıdaki cümlelerin hangisinde ÖNERİ (TAVSİYE) anlamı vardır?",
+                    options: [
+                        "Konuyu daha iyi pekiştirmek için bol bol soru çözmelisin.",
+                        "Bugün hava bulutlu.",
+                        "Dün akşam sinemaya gittik.",
+                        "Masadaki kalem mavi renkte."
+                    ],
+                    answer: 0,
+                    explanation: "'...melisin' eki ve ifadesi, karşıdakine yol gösteren bir öneri (tavsiye) niteliğindedir."
+                }
+            ],
+
+            // TÜRKÇE - NOKTALAMA İŞARETLERİ: 10 Soru
+            noktalama: [
+                {
+                    category: "Nokta (.)",
+                    q: "Aşağıdaki cümlelerin hangisinin sonuna NOKTA (.) konulmalıdır?",
+                    options: [
+                        "Atatürk 19 Mayıs 1919'da Samsun'a çıktı",
+                        "Bugün hava nasıl olacak",
+                        "Eyvah, otobüsü kaçırdık",
+                        "Sınava kaç kişi katıldı"
+                    ],
+                    answer: 0,
+                    explanation: "Tamamlanmış bildirim cümlelerinin sonuna nokta (.) konulur."
+                },
+                {
+                    category: "Soru İşareti (?)",
+                    q: "Aşağıdaki cümlelerin hangisinin sonuna SORU İŞARETİ (?) konulmalıdır?",
+                    options: [
+                        "En sevdiğin ders hangisidir",
+                        "Kitap okumayı çok severim",
+                        "Ne kadar güzel bir gün",
+                        "Defterini çantana koy"
+                    ],
+                    answer: 0,
+                    explanation: "Soru bildiren cümlelerin sonuna soru işareti (?) konulur."
+                },
+                {
+                    category: "Ünlem İşareti (!)",
+                    q: "Aşağıdaki cümlelerin hangisinin sonuna ÜNLEM İŞARETİ (!) konulması uygundur?",
+                    options: [
+                        "Yaşasın, yarın geziye gidiyoruz",
+                        "Saat onda buluşalım",
+                        "Kalemim masanın üzerinde",
+                        "Ödevimi bitirdim"
+                    ],
+                    answer: 0,
+                    explanation: "Sevinç, heyecan, şaşkınlık veya korku bildiren cümlelerin sonuna ünlem (!) konulur."
+                },
+                {
+                    category: "Virgül (,)",
+                    q: "Eş görevli sözcükleri veya söz gruplarını ayırmak için virgül kullanılır. Hangisinde virgül DOĞRU kullanılmıştır?",
+                    options: [
+                        "Pazardan elma, armut, üzüm ve çilek aldık.",
+                        "Ali, okula gitti.",
+                        "Bugün, hava yağmurlu.",
+                        "Kitabı, masaya bıraktı."
+                    ],
+                    answer: 0,
+                    explanation: "Eş görevli kelime olan meyve adlarını ayırmak için virgül (,) doğru kullanılmıştır."
+                },
+                {
+                    category: "Kesme İşareti (')",
+                    q: "Özel adlara getirilen iyelik, durum ve bildirme ekleri kesme işaretiyle ayrılır. Hangisinde kesme işareti DOĞRU kullanılmıştır?",
+                    options: [
+                        "Türkiye'nin en yüksek dağlarından biri Ağrı Dağı'dır.",
+                        "Türkiyenin başkenti Ankaradır.",
+                        "Ankara'da havalar serinledi, ama güneşli.",
+                        "Bugün Türkçeden sınav olduk."
+                    ],
+                    answer: 0,
+                    explanation: "Özel isimler olan 'Türkiye' ve 'Ağrı Dağı'na gelen çekim ekleri kesme işaretiyle ayrılır."
+                },
+                {
+                    category: "İki Nokta (:)",
+                    q: "Kendisiyle ilgili örnek verilecek cümlenin sonuna hangi noktalama işareti konur?",
+                    options: [
+                        "Türkçede başlıca noktalama işaretleri şunlardır:",
+                        "Bugün okula erken geldim",
+                        "Hava çok güzeldi",
+                        "Sınav yarın yapılacak"
+                    ],
+                    answer: 0,
+                    explanation: "Kendinden sonra örnek veya açıklama verilecek ifadelerin sonuna iki nokta (:) konulur."
+                },
+                {
+                    category: "Üç Nokta (...)",
+                    q: "Herhangi bir sebepten dolayı bitirilmemiş cümlelerin sonuna hangi işaret konur?",
+                    options: ["Üç nokta (...)", "Nokta (.)", "Virgül (,)", "İki nokta (:)"],
+                    answer: 0,
+                    explanation: "Tamamlanmamış (eksiltili) cümlelerin sonuna üç nokta (...) konulur."
+                },
+                {
+                    category: "Sıra Sayıları ve Tarihler",
+                    q: "'29.10.1923' tarih yazımında gün, ay ve yılı birbirinden ayırmak için hangi işaret kullanılmıştır?",
+                    options: ["Nokta (.)", "Virgül (,)", "Soru işareti (?)", "Ünlem işareti (!)"],
+                    answer: 0,
+                    explanation: "Tarihlerin yazılışında gün, ay ve yıl arasına nokta (.) konulur."
+                },
+                {
+                    category: "Yazım ve Noktalama",
+                    q: "'4. sınıf' ifadesindeki nokta hangi anlamda kullanılmıştır?",
+                    options: [
+                        "Sıra sayısı bildirmek için ('dördüncü' anlamında)",
+                        "Cümle bittiğini göstermek için",
+                        "Kısaltma yapmak için",
+                        "Saat ve dakikayı ayırmak için"
+                    ],
+                    answer: 0,
+                    explanation: "Rakamların sonuna konulan nokta '-ıncı / -inci' sıra sayısı anlamı katar."
+                },
+                {
+                    category: "Noktalama İşaretleri",
+                    q: "Aşağıdaki cümlelerin hangisinde noktalama hatası VARDIR?",
+                    options: [
+                        "Ahmet, Ayşe ve Zeynep parka gitti?",
+                        "Bugün erken kalktım.",
+                        "Sınavın ne zaman biteceğini biliyor musun?",
+                        "Eyvah, anahtarı içeride unuttum!"
+                    ],
+                    answer: 0,
+                    explanation: "Soru anlamı taşımayan düz bir bildirim cümlesinin sonuna soru işareti (?) değil, nokta (.) konulmalıdır."
+                }
+            ]
+        };
+
+        // Uygulama Durum Değişkenleri (State)
+        let selectedTopic = 'milli_mucadele';
+        let selectedDifficulty = 'normal';
+        let activeQuestions = [];
+        let selectedMinutes = 25;
+        let timeLeftSeconds = 0;
+        let timerInterval = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let userAnswers = [];
+        let isAnswered = false;
+
+        // Konu Seçimi Fonksiyonu
+        function selectTopic(topic, btnElement) {
+            selectedTopic = topic;
+
+            document.querySelectorAll('.topic-btn').forEach(btn => {
+                btn.classList.remove('topic-active');
+            });
+            if (btnElement) {
+                btnElement.classList.add('topic-active');
+            }
+
+            const diffSection = document.getElementById('difficulty-section');
+            const headerTitle = document.getElementById('main-header-title');
+
+            if (topic === 'milli_mucadele') {
+                if (diffSection) diffSection.classList.remove('hidden');
+                if (headerTitle) headerTitle.textContent = "🇹🇷 Milli Mücadele Kahramanları Testi";
+            } else {
+                if (diffSection) diffSection.classList.add('hidden');
+                if (headerTitle) {
+                    if (topic === 'kimlik') {
+                        headerTitle.textContent = "🪪 Kimlik Bilgileri Testi";
+                    } else if (topic === 'empati') {
+                        headerTitle.textContent = "🤝 Empati ve Saygı Testi";
+                    } else if (topic === 'kronoloji') {
+                        headerTitle.textContent = "⏳ Kronolojik Sıralama Testi";
+                    } else if (topic === 'aile_tarihi') {
+                        headerTitle.textContent = "🌳 Aile Tarihi Testi";
+                    } else if (topic === 'milli_kultur') {
+                        headerTitle.textContent = "🏺 Türkiye Milli Kültürü Testi";
+                    } else if (topic === 'yonler') {
+                        headerTitle.textContent = "🧭 Yönler ve Yön Bulma Testi";
+                    } else if (topic === 'dogal_beseri') {
+                        headerTitle.textContent = "🏞️ Doğal ve Beşerî Unsurlar Testi";
+                    } else if (topic === 'donme_dolanma') {
+                        headerTitle.textContent = "🌍 Fen Bilimleri: Dönme ve Dolanma Testi";
+                    } else if (topic === 'kayac_maden') {
+                        headerTitle.textContent = "🪨 Fen Bilimleri: Kayaçlar ve Madenler Testi";
+                    } else if (topic === 'fosiller') {
+                        headerTitle.textContent = "🦴 Fen Bilimleri: Fosiller Testi";
+                    } else if (topic === 'besin_icerikleri') {
+                        headerTitle.textContent = "🍎 Fen Bilimleri: Besin İçerikleri Testi";
+                    } else if (topic === 'alkol_sigara') {
+                        headerTitle.textContent = "🚭 Fen Bilimleri: Alkol ve Sigaranın Zararları";
+                    } else if (topic === 'kuvvet_etkileri') {
+                        headerTitle.textContent = "🚀 Fen Bilimleri: Kuvvetin Etkileri Testi";
+                    } else if (topic === 'sozcukte_anlam') {
+                        headerTitle.textContent = "🔤 Türkçe: Sözcükte Anlam Testi";
+                    } else if (topic === 'cumlede_anlam') {
+                        headerTitle.textContent = "📝 Türkçe: Cümlede Anlam Testi";
+                    } else if (topic === 'noktalama') {
+                        headerTitle.textContent = "✏️ Türkçe: Noktalama İşaretleri Testi";
+                    }
+                }
+            }
+        }
+
+        // Zorluk Seçimi Fonksiyonu
+        function selectDifficulty(diff, btnElement) {
+            selectedDifficulty = diff;
+            
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('diff-easy-active', 'diff-normal-active', 'diff-hard-active');
+            });
+
+            if (diff === 'easy') {
+                btnElement.classList.add('diff-easy-active');
+            } else if (diff === 'normal') {
+                btnElement.classList.add('diff-normal-active');
+            } else if (diff === 'hard') {
+                btnElement.classList.add('diff-hard-active');
+            }
+        }
+
+        // Süre Seçimi Fonksiyonu
+        function selectTime(minutes, btnElement) {
+            selectedMinutes = minutes;
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.classList.remove('time-active');
+            });
+            btnElement.classList.add('time-active');
+        }
+
+        // Testi Başlat
+        function startQuiz() {
+            let rawQuestions = [];
+            if (selectedTopic === 'milli_mucadele') {
+                rawQuestions = questionBank[selectedDifficulty];
+            } else {
+                rawQuestions = questionBank[selectedTopic];
+            }
+
+            // Şıkların yerini her test başlangıcında rastgele karıştır (Hep A çıkmasını önler)
+            activeQuestions = rawQuestions.map(item => {
+                const indexedOptions = item.options.map((text, idx) => ({
+                    text: text,
+                    isCorrect: idx === item.answer
+                }));
+
+                // Fisher-Yates karıştırma algoritması
+                for (let i = indexedOptions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indexedOptions[i], indexedOptions[j]] = [indexedOptions[j], indexedOptions[i]];
+                }
+
+                return {
+                    category: item.category,
+                    q: item.q,
+                    options: indexedOptions.map(opt => opt.text),
+                    answer: indexedOptions.findIndex(opt => opt.isCorrect),
+                    explanation: item.explanation
+                };
+            });
+
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            userAnswers = new Array(activeQuestions.length).fill(null);
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            // Sayfayı en yukarı kaydır (Mobil ve Akıllı Tahta uyumu)
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            document.getElementById('total-q-num').textContent = activeQuestions.length;
+
+            // Konu / Zorluk Rozetini Ayarla
+            const diffBadge = document.getElementById('diff-badge');
+            diffBadge.className = "info-badge";
+
+            if (selectedTopic === 'milli_mucadele') {
+                if (selectedDifficulty === 'easy') {
+                    diffBadge.textContent = "Kolay Mod";
+                    diffBadge.classList.add('pill-emerald');
+                } else if (selectedDifficulty === 'normal') {
+                    diffBadge.textContent = "Normal Mod";
+                    diffBadge.classList.add('pill-red');
+                } else {
+                    diffBadge.textContent = "Zor Mod";
+                    diffBadge.classList.add('pill-purple');
+                }
+            } else {
+                diffBadge.classList.add('pill-blue');
+                if (selectedTopic === 'kimlik') diffBadge.textContent = "Kimlik Bilgileri";
+                else if (selectedTopic === 'empati') diffBadge.textContent = "Empati ve Saygı";
+                else if (selectedTopic === 'kronoloji') diffBadge.textContent = "Kronolojik Sıralama";
+                else if (selectedTopic === 'aile_tarihi') diffBadge.textContent = "Aile Tarihi";
+                else if (selectedTopic === 'milli_kultur') diffBadge.textContent = "Türkiye Milli Kültürü";
+                else if (selectedTopic === 'yonler') diffBadge.textContent = "Yönler";
+                else if (selectedTopic === 'dogal_beseri') diffBadge.textContent = "Doğal ve Beşerî Unsurlar";
+                else if (selectedTopic === 'donme_dolanma' || selectedTopic === 'kayac_maden' || selectedTopic === 'fosiller' || selectedTopic === 'besin_icerikleri' || selectedTopic === 'alkol_sigara' || selectedTopic === 'kuvvet_etkileri') {
+                    diffBadge.className = "info-badge pill-emerald";
+                    diffBadge.textContent = "Fen Bilimleri";
+                } else if (selectedTopic === 'sozcukte_anlam' || selectedTopic === 'cumlede_anlam' || selectedTopic === 'noktalama') {
+                    diffBadge.className = "info-badge pill-blue";
+                    diffBadge.textContent = "Türkçe";
+                }
+            }
+
+            // Zamanlayıcıyı ayarla
+            clearInterval(timerInterval);
+            const timerDisplay = document.getElementById('timer-display');
+            const timerIcon = document.getElementById('timer-icon');
+            const timerBox = document.getElementById('timer-box');
+            timerBox.classList.remove('timer-danger');
+
+            if (selectedMinutes === 0) {
+                timerDisplay.textContent = "Süresiz";
+                timerIcon.textContent = "∞";
+            } else {
+                timeLeftSeconds = selectedMinutes * 60;
+                timerIcon.textContent = "⏳";
+                updateTimerDisplay();
+                timerInterval = setInterval(() => {
+                    timeLeftSeconds--;
+                    updateTimerDisplay();
+                    if (timeLeftSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        finishQuiz();
+                    }
+                }, 1000);
+            }
+
+            loadQuestion();
+        }
+
+        // Süre Göstergesini Güncelle
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeftSeconds / 60);
+            const secs = timeLeftSeconds % 60;
+            const display = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            const timerEl = document.getElementById('timer-display');
+            const timerBox = document.getElementById('timer-box');
+            timerEl.textContent = display;
+
+            if (timeLeftSeconds <= 60) {
+                timerBox.classList.add('timer-danger');
+            } else {
+                timerBox.classList.remove('timer-danger');
+            }
+        }
+
+        // Soruyu Ekrana Yükle
+        function loadQuestion() {
+            isAnswered = false;
+            const currentQ = activeQuestions[currentQuestionIndex];
+
+            document.getElementById('current-q-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('category-badge').textContent = currentQ.category;
+            const progressPercent = ((currentQuestionIndex + 1) / activeQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('question-text').textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+
+            // Zor Mod İpucu Butonları ve Kutusunu Ayarla
+            const hintContainer = document.getElementById('hint-buttons-container');
+            const hint50Btn = document.getElementById('hint-50-btn');
+            const hintLetterBtn = document.getElementById('hint-letter-btn');
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.add('hidden');
+
+            if (selectedTopic === 'milli_mucadele' && selectedDifficulty === 'hard') {
+                hintContainer.classList.remove('hidden');
+                [hint50Btn, hintLetterBtn].forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('hint-disabled');
+                });
+            } else {
+                hintContainer.classList.add('hidden');
+            }
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "btn-next";
+            nextBtn.innerHTML = currentQuestionIndex === activeQuestions.length - 1 
+                ? '<span>Testi Tamamla</span> <span>✔</span>' 
+                : '<span>Sonraki Soru</span> <span>➔</span>';
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            currentQ.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.type = "button";
+                btn.className = "option-btn";
+                btn.onclick = () => selectAnswer(index);
+
+                btn.innerHTML = `
+                    <span class="letter-badge">${letters[index]}</span>
+                    <span>${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+
+            // Yeni soru yüklendiğinde ekranı en üste kaydır
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // İpucu Butonlarını Kilitle
+        function disableAllHints() {
+            const hint50Btn = document.getElementById('hint-50-btn');
+            const hintLetterBtn = document.getElementById('hint-letter-btn');
+            [hint50Btn, hintLetterBtn].forEach(btn => {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('hint-disabled');
+                }
+            });
+        }
+
+        // 1. İpucu Türü: 2 Yanlış Şık Eleme
+        function useFiftyFiftyHint() {
+            if (selectedTopic !== 'milli_mucadele' || selectedDifficulty !== 'hard' || isAnswered) return;
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const wrongIndices = [];
+            
+            currentQ.options.forEach((_, idx) => {
+                if (idx !== currentQ.answer) {
+                    wrongIndices.push(idx);
+                }
+            });
+
+            wrongIndices.sort(() => Math.random() - 0.5);
+            const toEliminate = wrongIndices.slice(0, 2);
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            toEliminate.forEach(idx => {
+                const btn = allButtons[idx];
+                btn.disabled = true;
+                btn.classList.add('opt-eliminated');
+            });
+
+            const hintBox = document.getElementById('hint-box');
+            const hintText = document.getElementById('hint-text');
+            hintBox.className = "hint-alert hint-alert-amber";
+            hintText.textContent = "İpucu (2 Şık Ele): İki yanlış şık elendi! Kalan 2 şıktan birini seçebilirsin.";
+            hintBox.classList.remove('hidden');
+
+            disableAllHints();
+        }
+
+        // 2. İpucu Türü: Doğru Cevabın İlk Harfini Gösterme
+        function useFirstLetterHint() {
+            if (selectedTopic !== 'milli_mucadele' || selectedDifficulty !== 'hard' || isAnswered) return;
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const correctOptionText = currentQ.options[currentQ.answer].trim();
+            const firstChar = correctOptionText.charAt(0).toLocaleUpperCase('tr-TR');
+
+            const hintBox = document.getElementById('hint-box');
+            const hintText = document.getElementById('hint-text');
+            hintBox.className = "hint-alert hint-alert-purple";
+            hintText.textContent = `İpucu (İlk Harf): Doğru cevabın metni "${firstChar}" harfi/karakteri ile başlıyor!`;
+            hintBox.classList.remove('hidden');
+
+            disableAllHints();
+        }
+
+        // Cevap Seçildiğinde
+        function selectAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            disableAllHints();
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQ.answer;
+            userAnswers[currentQuestionIndex] = selectedIndex;
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('opt-eliminated');
+
+                if (idx === currentQ.answer) {
+                    btn.classList.add('opt-correct');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('opt-wrong');
+                } else {
+                    btn.classList.add('opt-dimmed');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+
+            feedbackBox.classList.remove('hidden', 'feedback-correct', 'feedback-wrong');
+
+            if (isCorrect) {
+                correctCount++;
+                score = Math.round((correctCount / activeQuestions.length) * 100);
+                feedbackBox.classList.add('feedback-correct');
+                feedbackIcon.textContent = "✔";
+                feedbackTitle.textContent = "Harika! Doğru Cevap";
+            } else {
+                wrongCount++;
+                feedbackBox.classList.add('feedback-wrong');
+                feedbackIcon.textContent = "✖";
+                feedbackTitle.textContent = "Üzgünüm, Yanlış Cevap!";
+            }
+            feedbackDesc.textContent = currentQ.explanation;
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "btn-next btn-next-active";
+        }
+
+        // Sonraki Soruya Geç
+        function nextQuestion() {
+            if (currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Erken Bitirme Onay Modalı
+        function confirmFinishEarly() {
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Testi Bitir ve Sonuçları Göster
+        function finishQuiz() {
+            closeModal();
+            clearInterval(timerInterval);
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            const emptyCount = activeQuestions.length - (correctCount + wrongCount);
+            score = Math.round((correctCount / activeQuestions.length) * 100);
+
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('correct-val').textContent = correctCount;
+            document.getElementById('wrong-val').textContent = wrongCount;
+            document.getElementById('empty-val').textContent = emptyCount;
+
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+            const badgeEl = document.getElementById('result-badge');
+
+            if (score >= 85) {
+                titleEl.textContent = "Muhteşemsin! Tam Bir Bilgi Ustasısın!";
+                subEl.textContent = "Bu konudaki tüm detayları harika öğrenmişsin!";
+                badgeEl.className = "result-trophy trophy-gold";
+                badgeEl.textContent = "🏆";
+            } else if (score >= 60) {
+                titleEl.textContent = "Tebrikler, Çok İyi Gidiyorsun!";
+                subEl.textContent = "Konuların çoğuna hakimsin, ufak tekrarlarla 100 alabilirsin.";
+                badgeEl.className = "result-trophy trophy-green";
+                badgeEl.textContent = "👏";
+            } else {
+                titleEl.textContent = "Güzel Deneme, Pes Etmek Yok!";
+                subEl.textContent = "Aşağıdaki açıklamaları okuyarak eksiklerini hemen tamamlayabilirsin.";
+                badgeEl.className = "result-trophy trophy-blue";
+                badgeEl.textContent = "📖";
+            }
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            let hasMistakes = false;
+            activeQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                if (userAns !== q.answer) {
+                    hasMistakes = true;
+                    const userChoiceText = userAns === null ? "Boş Bırakıldı" : q.options[userAns];
+                    const correctChoiceText = q.options[q.answer];
+
+                    const item = document.createElement('div');
+                    item.className = "review-item";
+                    item.innerHTML = `
+                        <p style="font-weight: 800; color: #1e293b; margin-bottom: 0.25rem;">${idx + 1}. ${q.q}</p>
+                        <p style="color: #dc2626; font-size: 0.85rem; font-weight: 700;">✖ Senin Cevabın: ${userChoiceText}</p>
+                        <p style="color: #059669; font-size: 0.85rem; font-weight: 800;">✔ Doğru Cevap: ${correctChoiceText}</p>
+                    `;
+                    reviewList.appendChild(item);
+                }
+            });
+
+            if (hasMistakes) {
+                reviewSection.classList.remove('hidden');
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+        }
+
+        // Başlangıç Ekranına Dön
+        function resetQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
