@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Sınıf Milli Mücadele Bilgi Yarışması</title>
+    <!-- Tamamen Yerel (Offline / MEB Engeline Takılmayan) Dahili CSS -->
+    <style>
+        /* Temel Sıfırlama ve Yazı Tipi (Pardus & Windows Uyumlu Sistem Fontları) */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', 'Ubuntu', 'Cantarell', 'Noto Sans', Arial, sans-serif;
+            background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            color: #1e293b;
+            line-height: 1.5;
+        }
+        button {
+            font-family: inherit;
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+        button:disabled {
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none !important;
+        }
+
+        /* Ana Konteyner (Akıllı Tahta ve Mobil Uyumlu) */
+        #app {
+            width: 100%;
+            max-width: 54rem; /* Akıllı tahtada rahat okunması için ideal genişlik */
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            border: 4px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Üst Başlık */
+        .app-header {
+            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+            color: #ffffff;
+            padding: 1.75rem 1.5rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        .header-bg-icons {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.12;
+            pointer-events: none;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 1.5rem;
+            font-size: 4rem;
+        }
+        .app-title {
+            font-size: clamp(1.5rem, 3vw, 2.1rem);
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.15);
+        }
+        .app-subtitle {
+            color: #fee2e2;
+            font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+            margin-top: 0.35rem;
+            font-weight: 600;
+        }
+
+        /* Giriş Ekranı */
+        #start-screen {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1.75rem;
+        }
+        .welcome-box {
+            background-color: #fef2f2;
+            border: 2px solid #fee2e2;
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            max-width: 38rem;
+            margin: 0 auto;
+        }
+        .welcome-icon {
+            width: 4rem;
+            height: 4rem;
+            background-color: #dc2626;
+            color: #ffffff;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            margin: 0 auto 1rem auto;
+            box-shadow: 0 10px 15px -3px rgba(220, 38, 38, 0.3);
+            transform: rotate(3deg);
+        }
+        .welcome-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #1e293b;
+            margin-bottom: 0.5rem;
+        }
+        .welcome-desc {
+            color: #475569;
+            font-size: 1rem;
+        }
+
+        /* Seçim Başlıkları ve Izgaraları */
+        .section-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        .section-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .diff-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            max-width: 38rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            max-width: 38rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        @media (max-width: 600px) {
+            .diff-grid { grid-template-columns: 1fr; }
+            .time-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        /* Zorluk ve Süre Butonları */
+        .select-card {
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            font-weight: 700;
+            color: #334155;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .select-card:hover {
+            transform: translateY(-2px);
+        }
+        /* Aktif Zorluk Sınıfları */
+        .diff-easy-active {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #047857 !important;
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.15);
+        }
+        .diff-normal-active {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.15);
+        }
+        .diff-hard-active {
+            border-color: #8b5cf6 !important;
+            background-color: #f5f3ff !important;
+            color: #6d28d9 !important;
+            box-shadow: 0 2px 6px rgba(139, 92, 246, 0.15);
+        }
+        .badge-pill {
+            font-size: 0.75rem;
+            padding: 0.15rem 0.65rem;
+            border-radius: 9999px;
+            font-weight: 800;
+        }
+        .pill-emerald { background-color: #d1fae5; color: #065f46; }
+        .pill-red { background-color: #fee2e2; color: #991b1b; }
+        .pill-purple { background-color: #ede9fe; color: #5b21b6; }
+
+        /* Aktif Süre Sınıfı */
+        .time-active {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.15);
+        }
+        .time-num {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: #dc2626;
+        }
+        .time-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Başlat Butonu */
+        .btn-start {
+            padding: 1rem 2.5rem;
+            background: linear-gradient(90deg, #dc2626 0%, #b91c1c 100%);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 20px -5px rgba(220, 38, 38, 0.4);
+            transition: transform 0.2s ease, background 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 0 auto;
+        }
+        .btn-start:hover {
+            transform: scale(1.04);
+            background: linear-gradient(90deg, #b91c1c 0%, #991b1b 100%);
+        }
+        .btn-start:active {
+            transform: scale(0.97);
+        }
+
+        /* Yakında Gelecekler Kutusu */
+        .coming-soon-wrapper {
+            padding-top: 1.25rem;
+            border-top: 1px solid #f1f5f9;
+            max-width: 30rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        .coming-soon-card {
+            background-color: #f8fafc;
+            border: 2px dashed #cbd5e1;
+            border-radius: 1rem;
+            padding: 0.9rem 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            gap: 0.75rem;
+        }
+        .coming-soon-left {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .math-icon {
+            width: 2.5rem;
+            height: 2.5rem;
+            background-color: #e0e7ff;
+            color: #4f46e5;
+            border-radius: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .coming-soon-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+            font-size: 0.75rem;
+            font-weight: 800;
+            padding: 0.3rem 0.75rem;
+            border-radius: 9999px;
+            white-space: nowrap;
+        }
+
+        /* 2. EKRAN: TEST EKRANI */
+        #quiz-screen {
+            padding: 1.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.35rem;
+        }
+        .quiz-top-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            background-color: #f8fafc;
+            padding: 0.9rem 1.1rem;
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+        }
+        .badges-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .q-counter-badge {
+            background-color: #dc2626;
+            color: #ffffff;
+            font-weight: 800;
+            padding: 0.4rem 0.85rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+        }
+        .info-badge {
+            font-size: 0.8rem;
+            font-weight: 800;
+            padding: 0.4rem 0.75rem;
+            border-radius: 0.75rem;
+        }
+        .cat-badge {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+        .timer-box {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 800;
+            color: #334155;
+            background-color: #ffffff;
+            padding: 0.4rem 0.9rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            font-size: 1.05rem;
+        }
+        .timer-danger {
+            color: #dc2626 !important;
+            border-color: #fca5a5 !important;
+            background-color: #fef2f2 !important;
+        }
+
+        /* İlerleme Çubuğu */
+        .progress-track {
+            width: 100%;
+            background-color: #e2e8f0;
+            height: 0.75rem;
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            background: linear-gradient(90deg, #ef4444 0%, #dc2626 100%);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* Soru ve İpucu Alanı */
+        .question-header {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+        @media (min-width: 640px) {
+            .question-header-top {
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 1rem;
+            }
+        }
+        #question-text {
+            font-size: clamp(1.15rem, 2.2vw, 1.4rem);
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.55;
+        }
+        .hint-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            flex-shrink: 0;
+            margin-top: 0.5rem;
+        }
+        @media (min-width: 640px) {
+            .hint-buttons { margin-top: 0; }
+        }
+        .btn-hint-50 {
+            padding: 0.5rem 0.85rem;
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: background-color 0.2s;
+        }
+        .btn-hint-50:hover:not(:disabled) { background-color: #fde68a; }
+        .btn-hint-letter {
+            padding: 0.5rem 0.85rem;
+            background-color: #f3e8ff;
+            color: #6b21a8;
+            border: 1px solid #d8b4fe;
+            font-weight: 800;
+            font-size: 0.85rem;
+            border-radius: 0.75rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            transition: background-color 0.2s;
+        }
+        .btn-hint-letter:hover:not(:disabled) { background-color: #e9d5ff; }
+        .hint-disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .hint-alert {
+            padding: 0.8rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .hint-alert-amber {
+            background-color: #fffbeb;
+            border: 1px solid #fde68a;
+            color: #78350f;
+        }
+        .hint-alert-purple {
+            background-color: #faf5ff;
+            border: 1px solid #e9d5ff;
+            color: #581c87;
+        }
+
+        /* Şıklar */
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .option-btn {
+            width: 100%;
+            text-align: left;
+            padding: 1rem 1.15rem;
+            border-radius: 1rem;
+            border: 2px solid #e2e8f0;
+            background-color: #ffffff;
+            font-weight: 700;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: clamp(1rem, 1.8vw, 1.15rem);
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: #f87171;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.12);
+        }
+        .letter-badge {
+            width: 2.35rem;
+            height: 2.35rem;
+            border-radius: 0.75rem;
+            background-color: #f1f5f9;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) .letter-badge {
+            background-color: #fee2e2;
+            color: #b91c1c;
+        }
+
+        /* Şık Durumları (Elenen, Doğru, Yanlış) */
+        .opt-eliminated {
+            opacity: 0.35;
+            background-color: #f1f5f9 !important;
+            color: #94a3b8 !important;
+            text-decoration: line-through;
+        }
+        .opt-correct {
+            border-color: #10b981 !important;
+            background-color: #ecfdf5 !important;
+            color: #064e3b !important;
+        }
+        .opt-correct .letter-badge {
+            background-color: #10b981 !important;
+            color: #ffffff !important;
+        }
+        .opt-wrong {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2 !important;
+            color: #7f1d1d !important;
+        }
+        .opt-wrong .letter-badge {
+            background-color: #ef4444 !important;
+            color: #ffffff !important;
+        }
+        .opt-dimmed {
+            opacity: 0.6;
+        }
+
+        /* Açıklama Kutusu */
+        .feedback-box {
+            padding: 1rem 1.25rem;
+            border-radius: 1rem;
+            border: 2px solid;
+            font-size: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        .feedback-correct {
+            background-color: #ecfdf5;
+            border-color: #a7f3d0;
+            color: #065f46;
+        }
+        .feedback-wrong {
+            background-color: #fef2f2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
+        .feedback-title {
+            font-weight: 800;
+            margin-bottom: 0.25rem;
+            font-size: 1.05rem;
+        }
+
+        /* Alt Kontrol Butonları */
+        .quiz-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid #f1f5f9;
+        }
+        .btn-finish-early {
+            color: #64748b;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 0.6rem 1rem;
+            border-radius: 0.75rem;
+            transition: all 0.2s;
+        }
+        .btn-finish-early:hover {
+            color: #dc2626;
+            background-color: #fef2f2;
+        }
+        .btn-next {
+            padding: 0.8rem 1.5rem;
+            background-color: #cbd5e1;
+            color: #64748b;
+            font-weight: 800;
+            font-size: 1rem;
+            border-radius: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s;
+        }
+        .btn-next-active {
+            background-color: #dc2626 !important;
+            color: #ffffff !important;
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.25);
+        }
+        .btn-next-active:hover {
+            background-color: #b91c1c !important;
+            transform: scale(1.03);
+        }
+
+        /* 3. EKRAN: SONUÇ EKRANI */
+        #result-screen {
+            padding: 2rem 1.5rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .result-trophy {
+            width: 6rem;
+            height: 6rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin: 0 auto;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            border: 4px solid;
+        }
+        .trophy-gold { background-color: #fef3c7; border-color: #fcd34d; }
+        .trophy-green { background-color: #d1fae5; border-color: #6ee7b7; }
+        .trophy-blue { background-color: #dbeafe; border-color: #93c5fd; }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.75rem;
+            max-width: 40rem;
+            width: 100%;
+            margin: 0 auto;
+        }
+        @media (max-width: 600px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        .stat-box {
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px solid;
+        }
+        .stat-label {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+        .stat-val {
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.2rem;
+        }
+        .stat-score { background-color: #f8fafc; border-color: #e2e8f0; color: #4f46e5; }
+        .stat-correct { background-color: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+        .stat-wrong { background-color: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+        .stat-empty { background-color: #fffbeb; border-color: #fde68a; color: #b45309; }
+
+        /* Hatalı Sorular Listesi */
+        .review-container {
+            text-align: left;
+            max-width: 42rem;
+            width: 100%;
+            margin: 0 auto;
+            background-color: #f8fafc;
+            padding: 1.25rem;
+            border-radius: 1rem;
+            border: 1px solid #e2e8f0;
+            max-height: 17rem;
+            overflow-y: auto;
+        }
+        .review-header {
+            font-weight: 800;
+            color: #1e293b;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .review-item {
+            background-color: #ffffff;
+            padding: 0.85rem;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 0.65rem;
+            font-size: 0.9rem;
+        }
+
+        /* Özel Onay Modalı */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(15, 23, 42, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 50;
+        }
+        .modal-card {
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            max-width: 24rem;
+            width: 100%;
+            padding: 1.75rem;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ana Konteyner -->
+    <div id="app">
+        
+        <!-- Üst Başlık (Header) -->
+        <header class="app-header">
+            <div class="header-bg-icons">
+                <span>☪️</span>
+                <span>🏛️</span>
+            </div>
+            <h1 class="app-title">🇹🇷 Milli Mücadele Kahramanları Testi</h1>
+            <p class="app-subtitle">4. Sınıf Sosyal Bilgiler Dersi Özel Etkinliği</p>
+        </header>
+
+        <!-- 1. EKRAN: GİRİŞ VE AYARLAR -->
+        <div id="start-screen">
+            <div class="welcome-box">
+                <div class="welcome-icon">🎓</div>
+                <h2 class="welcome-title">Hoş Geldin!</h2>
+                <p class="welcome-desc">
+                    Kurtuluş Savaşı'nın kahramanlarını, önemli tarihlerini ve cephelerini ne kadar iyi biliyorsun? 
+                    Seviyeni ve süreni seçerek maceraya hemen başla!
+                </p>
+            </div>
+
+            <!-- Zorluk Seviyesi Seçimi -->
+            <div class="section-group">
+                <h3 class="section-title">📚 Zorluk Seviyesini Seç:</h3>
+                <div class="diff-grid" id="difficulty-options">
+                    <button onclick="selectDifficulty('easy', this)" class="select-card diff-btn">
+                        <span style="font-size: 1.1rem; color: #059669; font-weight: 800;">Kolay Mod</span>
+                        <span class="badge-pill pill-emerald">10 Soru</span>
+                    </button>
+                    <button onclick="selectDifficulty('normal', this)" class="select-card diff-btn diff-normal-active">
+                        <span style="font-size: 1.1rem; color: #dc2626; font-weight: 800;">Normal Mod</span>
+                        <span class="badge-pill pill-red">20 Soru</span>
+                    </button>
+                    <button onclick="selectDifficulty('hard', this)" class="select-card diff-btn">
+                        <span style="font-size: 1.1rem; color: #7c3aed; font-weight: 800;">Zor Mod</span>
+                        <span class="badge-pill pill-purple">35 Soru</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Süre Seçimi -->
+            <div class="section-group">
+                <h3 class="section-title">⏱️ Test Süresini Seç:</h3>
+                <div class="time-grid" id="time-options">
+                    <button onclick="selectTime(15, this)" class="select-card time-btn">
+                        <span class="time-num">15</span>
+                        <span class="time-label">Dakika</span>
+                    </button>
+                    <button onclick="selectTime(25, this)" class="select-card time-btn time-active">
+                        <span class="time-num">25</span>
+                        <span class="time-label">Dakika</span>
+                    </button>
+                    <button onclick="selectTime(35, this)" class="select-card time-btn">
+                        <span class="time-num">35</span>
+                        <span class="time-label">Dakika</span>
+                    </button>
+                    <button onclick="selectTime(0, this)" class="select-card time-btn">
+                        <span class="time-num" style="color: #059669;">∞</span>
+                        <span class="time-label">Süresiz</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Başla Butonu -->
+            <div>
+                <button onclick="startQuiz()" class="btn-start">
+                    <span>Testi Başlat</span>
+                    <span>▶</span>
+                </button>
+            </div>
+
+            <!-- Yakında Gelecekler Bölümü -->
+            <div class="coming-soon-wrapper">
+                <div class="coming-soon-card">
+                    <div class="coming-soon-left">
+                        <div class="math-icon">➕</div>
+                        <div>
+                            <h4 style="font-weight: 800; color: #334155; font-size: 0.95rem;">Matematik İşlemleri</h4>
+                            <p style="font-size: 0.8rem; color: #64748b;">4. Sınıf Dört İşlem ve Problemler</p>
+                        </div>
+                    </div>
+                    <span class="coming-soon-badge">Yakında Geliyor</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. EKRAN: TEST EKRANI -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Üst Bilgi Çubuğu -->
+            <div class="quiz-top-bar">
+                <div class="badges-group">
+                    <span class="q-counter-badge">
+                        Soru <span id="current-q-num">1</span> / <span id="total-q-num">20</span>
+                    </span>
+                    <span id="diff-badge" class="info-badge">Normal Mod</span>
+                    <span id="category-badge" class="info-badge cat-badge">Genel Bilgi</span>
+                </div>
+
+                <!-- Sayaç -->
+                <div id="timer-box" class="timer-box">
+                    <span id="timer-icon">⏳</span>
+                    <span id="timer-display">25:00</span>
+                </div>
+            </div>
+
+            <!-- İlerleme Çubuğu -->
+            <div class="progress-track">
+                <div id="progress-bar" class="progress-fill" style="width: 5%"></div>
+            </div>
+
+            <!-- Soru Metni ve Zor Mod İpuçları -->
+            <div class="question-header">
+                <div class="question-header-top">
+                    <h3 id="question-text">Soru metni buraya gelecek...</h3>
+                    
+                    <div id="hint-buttons-container" class="hint-buttons hidden">
+                        <button id="hint-50-btn" onclick="useFiftyFiftyHint()" class="btn-hint-50">
+                            <span>🌗</span>
+                            <span>2 Şık Ele</span>
+                        </button>
+                        <button id="hint-letter-btn" onclick="useFirstLetterHint()" class="btn-hint-letter">
+                            <span>🔤</span>
+                            <span>İlk Harf</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- İpucu Mesaj Kutusu -->
+                <div id="hint-box" class="hint-alert hidden">
+                    <span>✨</span>
+                    <span id="hint-text"></span>
+                </div>
+            </div>
+
+            <!-- Şıklar -->
+            <div id="options-container"></div>
+
+            <!-- Açıklama Kutusu -->
+            <div id="feedback-box" class="feedback-box hidden">
+                <span id="feedback-icon" style="font-size: 1.4rem;">💡</span>
+                <div>
+                    <p id="feedback-title" class="feedback-title"></p>
+                    <p id="feedback-desc"></p>
+                </div>
+            </div>
+
+            <!-- Alt Kontrol Butonları -->
+            <div class="quiz-footer">
+                <button onclick="confirmFinishEarly()" class="btn-finish-early">
+                    🏁 Testi Bitir
+                </button>
+                <button id="next-btn" onclick="nextQuestion()" disabled class="btn-next">
+                    <span>Sonraki Soru</span>
+                    <span>➡</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. EKRAN: SONUÇ EKRANI -->
+        <div id="result-screen" class="hidden">
+            <div id="result-badge" class="result-trophy trophy-gold">🏆</div>
+
+            <div>
+                <h2 id="result-title" style="font-size: 1.75rem; font-weight: 800; color: #1e293b;">Harika İş Çıkardın!</h2>
+                <p id="result-subtitle" style="color: #475569; margin-top: 0.35rem; font-weight: 600;">Milli Mücadele konusunu çok iyi öğrenmişsin.</p>
+            </div>
+
+            <!-- İstatistik Kartları -->
+            <div class="stats-grid">
+                <div class="stat-box stat-score">
+                    <div class="stat-label">Puan</div>
+                    <div id="score-val" class="stat-val">100</div>
+                </div>
+                <div class="stat-box stat-correct">
+                    <div class="stat-label">Doğru</div>
+                    <div id="correct-val" class="stat-val">20</div>
+                </div>
+                <div class="stat-box stat-wrong">
+                    <div class="stat-label">Yanlış</div>
+                    <div id="wrong-val" class="stat-val">0</div>
+                </div>
+                <div class="stat-box stat-empty">
+                    <div class="stat-label">Boş</div>
+                    <div id="empty-val" class="stat-val">0</div>
+                </div>
+            </div>
+
+            <!-- Yanlış Yapılan Soruları İnceleme Alanı -->
+            <div id="review-section" class="review-container hidden">
+                <h3 class="review-header">🔍 Yanlış veya Boş Bırakılan Sorular:</h3>
+                <div id="review-list"></div>
+            </div>
+
+            <!-- Yeniden Başlat Butonu -->
+            <div>
+                <button onclick="resetQuiz()" class="btn-start">
+                    <span>🔄</span>
+                    <span>Testi Tekrar Çöz</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Özel Onay Modalı -->
+        <div id="custom-modal" class="modal-backdrop hidden">
+            <div class="modal-card">
+                <div style="font-size: 2.5rem;">⚠️</div>
+                <div>
+                    <h3 style="font-size: 1.25rem; font-weight: 800; color: #1e293b;">Testi Bitirmek İstiyor musun?</h3>
+                    <p style="color: #475569; font-size: 0.9rem; margin-top: 0.5rem;">Henüz tüm soruları çözmedin. Yine de testi bitirip sonucunu görmek ister misin?</p>
+                </div>
+                <div class="modal-actions">
+                    <button onclick="closeModal()" class="modal-btn" style="background-color: #f1f5f9; color: #334155;">
+                        Devam Et
+                    </button>
+                    <button onclick="finishQuiz()" class="modal-btn" style="background-color: #dc2626; color: #ffffff;">
+                        Evet, Bitir
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Zorluk Seviyelerine Göre Özgün Soru Havuzları
+        const questionBank = {
+            // KOLAY MOD: 10 Temel Kavram ve Olay Sorusu
+            easy: [
+                {
+                    category: "Başlangıç",
+                    q: "Mustafa Kemal Atatürk, Kurtuluş Savaşı'nı başlatmak için hangi gemi ile Samsun'a gitmiştir?",
+                    options: ["Savarona Yatı", "Bandırma Vapuru", "Nusret Mayın Gemisi", "Alemdar Gemisi"],
+                    answer: 1,
+                    explanation: "Atatürk ve silah arkadaşları 19 Mayıs 1919'da Bandırma Vapuru ile Samsun'a ulaşmıştır."
+                },
+                {
+                    category: "Milli Bayramlar",
+                    q: "Atatürk'ün Samsun'a çıkış tarihi olan 19 Mayıs günü hangi bayram olarak kutlanmaktadır?",
+                    options: ["Ulusal Egemenlik ve Çocuk Bayramı", "Cumhuriyet Bayramı", "Atatürk'ü Anma, Gençlik ve Spor Bayramı", "Zafer Bayramı"],
+                    answer: 2,
+                    explanation: "19 Mayıs, Atatürk'ü Anma, Gençlik ve Spor Bayramı olarak kutlanır."
+                },
+                {
+                    category: "TBMM",
+                    q: "23 Nisan 1920 tarihinde Ankara'da açılan ve halkın iradesini temsil eden kurumun adı nedir?",
+                    options: ["Türkiye Büyük Millet Meclisi", "Temsil Heyeti", "Saltanat Şurası", "Danıştay"],
+                    answer: 0,
+                    explanation: "23 Nisan 1920'de Türkiye Büyük Millet Meclisi (TBMM) açılmıştır."
+                },
+                {
+                    category: "Milli Marşımız",
+                    q: "İstiklal Marşı'mızın sözlerini yazan milli şairimiz kimdir?",
+                    options: ["Ziya Gökalp", "Mehmet Akif Ersoy", "Namık Kemal", "Ömer Seyfettin"],
+                    answer: 1,
+                    explanation: "İstiklal Marşı'mız Mehmet Akif Ersoy tarafından yazılmıştır."
+                },
+                {
+                    category: "Milli Marşımız",
+                    q: "İstiklal Marşı'mızın bugünkü bestesini yapan sanatçımız kimdir?",
+                    options: ["Osman Zeki Üngör", "Cemal Reşit Rey", "Adnan Saygun", "Münir Nurettin Selçuk"],
+                    answer: 0,
+                    explanation: "İstiklal Marşı'mızın bestesi Osman Zeki Üngör'e aittir."
+                },
+                {
+                    category: "Başkentimiz",
+                    q: "Milli Mücadele'nin merkezi olan ve 13 Ekim 1923'te başkent ilan edilen şehrimiz hangisidir?",
+                    options: ["İstanbul", "İzmir", "Ankara", "Konya"],
+                    answer: 2,
+                    explanation: "Ankara, güvenli konumu nedeniyle Milli Mücadele'nin merkezi ve yeni devletimizin başkenti olmuştur."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Maraş'ta düşmana karşı ilk kurşunu sıkarak halkı direnişe geçiren kahramanımız kimdir?",
+                    options: ["Sütçü İmam", "Şahin Bey", "Seyit Onbaşı", "Hasan Tahsin"],
+                    answer: 0,
+                    explanation: "Sütçü İmam, Maraş savunmasının sembol ismi olmuştur."
+                },
+                {
+                    category: "Zafer Bayramı",
+                    q: "Büyük Taarruz'un zaferle sonuçlandığı 30 Ağustos günü hangi bayram olarak kutlanır?",
+                    options: ["Cumhuriyet Bayramı", "Zafer Bayramı", "Gençlik Bayramı", "Çocuk Bayramı"],
+                    answer: 1,
+                    explanation: "30 Ağustos 1922'deki büyük zafer anısına her yıl 30 Ağustos Zafer Bayramı kutlanır."
+                },
+                {
+                    category: "Cumhuriyet",
+                    q: "Türkiye Cumhuriyeti'nin ilk Cumhurbaşkanı kimdir?",
+                    options: ["İsmet İnönü", "Fevzi Çakmak", "Mustafa Kemal Atatürk", "Kazım Karabekir"],
+                    answer: 2,
+                    explanation: "29 Ekim 1923'te Cumhuriyet ilan edilmiş ve Mustafa Kemal Atatürk ilk Cumhurbaşkanımız seçilmiştir."
+                },
+                {
+                    category: "Cepheler",
+                    q: "Kurtuluş Savaşı'nda düşmanlarla kaç ana cephede mücadele edilmiştir?",
+                    options: ["1", "2", "3", "5"],
+                    answer: 2,
+                    explanation: "Kurtuluş Savaşı; Doğu, Güney ve Batı olmak üzere 3 ana cephede yürütülmüştür."
+                }
+            ],
+
+            // NORMAL MOD: 20 Orta Zorlukta Soru
+            normal: [
+                {
+                    category: "İşgaller",
+                    q: "I. Dünya Savaşı sonunda imzalanan ve yurdumuzun işgal edilmesine zemin hazırlayan ateşkes antlaşması hangisidir?",
+                    options: ["Mudanya Ateşkes Antlaşması", "Mondros Ateşkes Antlaşması", "Lozan Antlaşması", "Gümrü Antlaşması"],
+                    answer: 1,
+                    explanation: "30 Ekim 1918'de imzalanan Mondros Ateşkes Antlaşması'ndan sonra İtilaf Devletleri yurdumuzu işgale başlamıştır."
+                },
+                {
+                    category: "İlk Direniş",
+                    q: "15 Mayıs 1919'da İzmir'i işgal eden Yunan askerlerine ilk kurşunu sıkarak şehit düşen gazeteci kimdir?",
+                    options: ["Hasan Tahsin", "Ali Çetinkaya", "Yörük Ali Efe", "Şahin Bey"],
+                    answer: 0,
+                    explanation: "Asıl adı Osman Nevres olan gazeteci Hasan Tahsin, İzmir'de işgalcilere ilk kurşunu sıkmıştır."
+                },
+                {
+                    category: "Direniş Birlikleri",
+                    q: "Düzenli ordu kurulmadan önce halkın kendi bölgesini korumak için oluşturduğu gönüllü birliklere ne ad verilir?",
+                    options: ["Kuvayımilliye", "Yeniçeriler", "Temsil Heyeti", "Müdafaa-i Hukuk"],
+                    answer: 0,
+                    explanation: "Kuvayımilliye (Milli Kuvvetler), işgallere karşı halkın kurduğu ilk silahlı direniş güçleridir."
+                },
+                {
+                    category: "Genelgeler",
+                    q: "Kurtuluş Savaşı'nın amacının, gerekçesinin ve yönteminin ilk kez açıklandığı belge hangisidir?",
+                    options: ["Havza Genelgesi", "Amasya Genelgesi", "Erzurum Kongresi", "Misak-ı Milli"],
+                    answer: 1,
+                    explanation: "22 Haziran 1919'da yayınlanan Amasya Genelgesi ile Milli Mücadele'nin yol haritası çizilmiştir."
+                },
+                {
+                    category: "Kongreler",
+                    q: "'Milli sınırlar içinde vatan bir bütündür, parçalanamaz.' kararı ilk kez hangi toplantıda alınmıştır?",
+                    options: ["Sivas Kongresi", "Erzurum Kongresi", "Amasya Görüşmeleri", "Pozantı Kongresi"],
+                    answer: 1,
+                    explanation: "Erzurum Kongresi bölgesel toplanmasına rağmen aldığı bu kararla tüm yurdu temsil etmiştir."
+                },
+                {
+                    category: "Kongreler",
+                    q: "Yurdun dört bir yanından gelen delegelerle toplanan ve tüm yararlı cemiyetleri tek çatı altında birleştiren kongre hangisidir?",
+                    options: ["Erzurum Kongresi", "Balıkesir Kongresi", "Sivas Kongresi", "Alaşehir Kongresi"],
+                    answer: 2,
+                    explanation: "Sivas Kongresi ulusal bir kongredir ve tüm direniş cemiyetleri 'Anadolu ve Rumeli Müdafaa-i Hukuk Cemiyeti' adıyla birleşmiştir."
+                },
+                {
+                    category: "Doğu Cephesi",
+                    q: "Doğu Cephesi'nde Ermenilere karşı büyük zaferler kazanan 15. Kolordu Komutanımız kimdir?",
+                    options: ["İsmet İnönü", "Kazım Karabekir", "Fevzi Çakmak", "Refet Bele"],
+                    answer: 1,
+                    explanation: "Kazım Karabekir Paşa komutasındaki ordumuz Doğu Cephesi'nde Ermenileri yenilgiye uğratmıştır."
+                },
+                {
+                    category: "Antlaşmalar",
+                    q: "TBMM'nin uluslararası alanda imzaladığı ve kazandığı İLK siyasi başarı olan antlaşma hangisidir?",
+                    options: ["Gümrü Antlaşması", "Ankara Antlaşması", "Lozan Antlaşması", "Kars Antlaşması"],
+                    answer: 0,
+                    explanation: "3 Aralık 1920'de Ermenistan ile imzalanan Gümrü Antlaşması, TBMM'nin ilk diplomatik zaferidir."
+                },
+                {
+                    category: "Güney Cephesi",
+                    q: "Güney Cephesi'nde halkımız düzenli ordu olmadan hangi işgalci devlete karşı savaşmıştır?",
+                    options: ["Yunanistan", "İtalya", "Fransa", "Rusya"],
+                    answer: 2,
+                    explanation: "Antep, Maraş ve Urfa'da halkımız Fransız işgalcilere ve onlarla iş birliği yapanlara karşı savaşmıştır."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Antep savunmasında Fransız birliklerine geçit vermeyen ve şehit düşen kahraman komutanımız kimdir?",
+                    options: ["Sütçü İmam", "Şahin Bey", "Ali Saip Bey", "Kara Fatma"],
+                    answer: 1,
+                    explanation: "Üsteğmen Mehmet Sait (Şahin Bey), Antep-Kilis yolunu savunurken kahramanca şehit olmuştur."
+                },
+                {
+                    category: "Şehir Unvanları",
+                    q: "Kurtuluş Savaşı'ndaki üstün direnişleri nedeniyle TBMM tarafından 'Gazi', 'Kahraman' ve 'Şanlı' unvanları verilen şehirlerimiz sırasıyla hangileridir?",
+                    options: ["Antep - Maraş - Urfa", "İzmir - Aydın - Bursa", "Samsun - Sivas - Erzurum", "Ankara - Eskişehir - Konya"],
+                    answer: 0,
+                    explanation: "Gaziantep, Kahramanmaraş ve Şanlıurfa bu onurlu unvanları halkının kahramanlığıyla kazanmıştır."
+                },
+                {
+                    category: "Batı Cephesi",
+                    q: "Batı Cephesi'nde TBMM tarafından kurulan düzenli ordunun Yunanlılara karşı kazandığı ilk zafer hangisidir?",
+                    options: ["Sakarya Savaşı", "I. İnönü Savaşı", "Büyük Taarruz", "II. İnönü Savaşı"],
+                    answer: 1,
+                    explanation: "Ocak 1921'de İsmet İnönü komutasında kazanılan I. İnönü Savaşı, düzenli ordunun ilk zaferidir."
+                },
+                {
+                    category: "Batı Cephesi",
+                    q: "Mustafa Kemal Paşa'nın, İsmet Paşa'ya 'Siz orada yalnız düşmanı değil, milletin makus (kötü) talihini de yendiniz.' telgrafını çektiği savaş hangisidir?",
+                    options: ["I. İnönü Savaşı", "II. İnönü Savaşı", "Sakarya Meydan Savaşı", "Büyük Taarruz"],
+                    answer: 1,
+                    explanation: "1 Nisan 1921'de kazanılan II. İnönü Zaferi sonrası Atatürk bu tarihi telgrafı göndermiştir."
+                },
+                {
+                    category: "Yardımlaşma",
+                    q: "Sakarya Savaşı öncesinde ordunun ihtiyaçlarını karşılamak amacıyla halktan yardım toplanmasını sağlayan emirler hangisidir?",
+                    options: ["Tekalif-i Milliye Emirleri", "Misak-ı Milli Kararları", "Havza Genelgesi", "Amasya Tamimi"],
+                    answer: 0,
+                    explanation: "Başkomutan Mustafa Kemal Paşa, 7-8 Ağustos 1921'de Tekalif-i Milliye (Milli Yükümlülükler) Emirlerini yayınlamıştır."
+                },
+                {
+                    category: "Sakarya Savaşı",
+                    q: "Hangi zaferin ardından TBMM tarafından Mustafa Kemal Atatürk'e 'Gazi' unvanı ve 'Mareşal' rütbesi verilmiştir?",
+                    options: ["I. İnönü Savaşı", "Sakarya Meydan Savaşı", "Büyük Taarruz", "Gümrü Savaşı"],
+                    answer: 1,
+                    explanation: "13 Eylül 1921'de kazanılan Sakarya Meydan Savaşı sonrası Atatürk'e Gazilik ve Mareşallik verilmiştir."
+                },
+                {
+                    category: "Kahraman Kadınlarımız",
+                    q: "Kastamonu'dan Ankara'ya kağnı ile cephane taşırken mermiler ıslanmasın diye kendi yorganını mermilerin üzerine örten ve donarak şehit olan kahramanımız kimdir?",
+                    options: ["Şerife Bacı", "Nene Hatun", "Halide Edip Adıvar", "Nezahat Onbaşı"],
+                    answer: 0,
+                    explanation: "Şerife Bacı, Türk kadınının Milli Mücadele'deki fedakarlığının en büyük sembollerindendir."
+                },
+                {
+                    category: "Büyük Taarruz",
+                    q: "'Ordular, ilk hedefiniz Akdeniz'dir. İleri!' emri hangi büyük savaş sırasında verilmiştir?",
+                    options: ["Sakarya Savaşı", "Büyük Taarruz (Başkomutanlık Meydan Savaşı)", "II. İnönü Savaşı", "Kütahya-Eskişehir Savaşları"],
+                    answer: 1,
+                    explanation: "30 Ağustos 1922'de Başkomutanlık Meydan Savaşı kazanıldıktan sonra Atatürk ordumuza bu emri vermiştir."
+                },
+                {
+                    category: "İzmir'in Kurtuluşu",
+                    q: "Büyük Taarruz'un ardından Yunan ordusunun denize döküldüğü ve İzmir'in düşman işgalinden kurtarıldığı tarih hangisidir?",
+                    options: ["30 Ağustos 1922", "9 Eylül 1922", "11 Ekim 1922", "29 Ekim 1923"],
+                    answer: 1,
+                    explanation: "Türk ordusu 9 Eylül 1922'de İzmir'e girerek şehri düşman işgalinden kurtarmıştır."
+                },
+                {
+                    category: "Ateşkes",
+                    q: "Kurtuluş Savaşı'nın silahlı mücadele dönemini bitiren ve Doğu Trakya ile İstanbul'un savaşsız kurtarılmasını sağlayan antlaşma hangisidir?",
+                    options: ["Mudanya Ateşkes Antlaşması", "Mondros Ateşkes Antlaşması", "Ankara Antlaşması", "Kars Antlaşması"],
+                    answer: 0,
+                    explanation: "11 Ekim 1922'de imzalanan Mudanya Ateşkes Antlaşması ile savaş dönemi sona ermiştir."
+                },
+                {
+                    category: "Barış Antlaşması",
+                    q: "Yeni Türk Devleti'nin bağımsızlığının tüm dünya tarafından tanındığı, 24 Temmuz 1923'te imzalanan barış antlaşması hangisidir?",
+                    options: ["Sevr Antlaşması", "Lozan Barış Antlaşması", "Gümrü Antlaşması", "Bükreş Antlaşması"],
+                    answer: 1,
+                    explanation: "Lozan Barış Antlaşması ile Türkiye Cumhuriyeti'nin bağımsızlığı ve sınırları dünyaca kabul edilmiştir."
+                }
+            ],
+
+            // ZOR MOD: 35 Detaylı ve Bilgi Dolu Soru
+            hard: [
+                {
+                    category: "Görev ve Yetki",
+                    q: "Mustafa Kemal Paşa, 19 Mayıs 1919'da Samsun'a hangi resmi görevle gönderilmiştir?",
+                    options: ["9. Ordu Müfettişi", "Meclis Başkanı", "15. Kolordu Komutanı", "Harbiye Nazırı"],
+                    answer: 0,
+                    explanation: "Mustafa Kemal, bölgedeki güvenliği sağlamak üzere 9. Ordu Müfettişi unvanıyla Samsun'a gönderilmiştir."
+                },
+                {
+                    category: "Genelgeler",
+                    q: "Mustafa Kemal Paşa'nın işgallere karşı halkın mitingler düzenlemesini ve işgalleri protesto etmesini istediği ilk genelge hangisidir?",
+                    options: ["Havza Genelgesi", "Amasya Genelgesi", "Erzurum Genelgesi", "Sivas Genelgesi"],
+                    answer: 0,
+                    explanation: "28 Mayıs 1919'da yayınlanan Havza Genelgesi ile halkta milli bilincin uyanması amaçlanmıştır."
+                },
+                {
+                    category: "Fedakarlık",
+                    q: "Mustafa Kemal Paşa, hangi olaydan sonra çok sevdiği askerlik mesleğinden istifa ederek 'sine-i millete' (milletin bağrına) dönmüştür?",
+                    options: ["Amasya Genelgesi'nden sonra", "Sivas Kongresi'nden sonra", "Sakarya Savaşı'ndan sonra", "TBMM açıldıktan sonra"],
+                    answer: 0,
+                    explanation: "Amasya Genelgesi'nin ardından İstanbul Hükümeti'nin baskıları üzerine Atatürk, Erzurum Kongresi öncesinde askerlikten istifa etmiştir."
+                },
+                {
+                    category: "Kongreler",
+                    q: "Erzurum Kongresi'nde ilk kez oluşturulan ve TBMM açılana kadar hükümet gibi görev yapan kurulun adı nedir?",
+                    options: ["Temsil Heyeti", "İstiklal Mahkemeleri", "Bakanlar Kurulu", "Ayan Meclisi"],
+                    answer: 0,
+                    explanation: "Başkanlığını Mustafa Kemal'in yaptığı Temsil Heyeti, Erzurum Kongresi'nde kurulmuş, Sivas Kongresi'nde tüm yurdu temsil eder hale gelmiştir."
+                },
+                {
+                    category: "Bağımsızlık İlkesi",
+                    q: "Sivas Kongresi'nde kesin olarak reddedilen ve 'başka bir devletin koruması altına girmek' anlamına gelen kavram nedir?",
+                    options: ["Manda ve Himaye", "Milli Egemenlik", "Tekalif-i Milliye", "Misak-ı Milli"],
+                    answer: 0,
+                    explanation: "'Ya istiklal ya ölüm!' ilkesi gereği Sivas Kongresi'nde manda ve himaye kesin olarak reddedilmiştir."
+                },
+                {
+                    category: "Basın-Yayın",
+                    q: "Halkı Milli Mücadele konusunda doğru bilgilendirmek amacıyla Sivas Kongresi'nde çıkarılmasına karar verilen gazete hangisidir?",
+                    options: ["İrade-i Milliye", "Hakimiyet-i Milliye", "Ceride-i Resmiye", "Takvim-i Vekayi"],
+                    answer: 0,
+                    explanation: "Sivas Kongresi'nde 'İrade-i Milliye', Ankara'ya gelindikten sonra ise 'Hakimiyet-i Milliye' gazetesi çıkarılmıştır."
+                },
+                {
+                    category: "Siyasi Tanınma",
+                    q: "İstanbul Hükümeti'nin Temsil Heyeti'nin varlığını resmen tanıdığı ilk siyasi gelişme hangisidir?",
+                    options: ["Amasya Görüşmeleri", "Sivas Kongresi", "Lozan Konferansı", "Mudanya Görüşmeleri"],
+                    answer: 0,
+                    explanation: "Ekim 1919'da yapılan Amasya Görüşmeleri ile İstanbul Hükümeti, Temsil Heyeti'ni resmen tanımıştır."
+                },
+                {
+                    category: "Milli Yemin",
+                    q: "Son Osmanlı Mebusan Meclisi'nde 28 Ocak 1920'de kabul edilen ve vatanımızın sınırlarını belirleyen tarihi kararlar hangisidir?",
+                    options: ["Misak-ı Milli", "Amasya Tamimi", "Teşkilat-ı Esasiye", "Tekalif-i Milliye"],
+                    answer: 0,
+                    explanation: "Misak-ı Milli (Milli Yemin) kararlarının kabul edilmesi üzerine İtilaf Devletleri İstanbul'u resmen işgal etmiştir."
+                },
+                {
+                    category: "TBMM",
+                    q: "23 Nisan 1920'de açılan TBMM'nin ilk başkanı kim seçilmiştir?",
+                    options: ["Mustafa Kemal Atatürk", "İsmet İnönü", "Fevzi Çakmak", "Celal Bayar"],
+                    answer: 0,
+                    explanation: "TBMM açıldıktan hemen sonra Mustafa Kemal Paşa oy birliğiyle Meclis Başkanı seçilmiştir."
+                },
+                {
+                    category: "Antlaşmalar",
+                    q: "Osmanlı Devleti'nin imzaladığı ancak TBMM'nin 'ölü doğmuş bir antlaşma' diyerek asla tanımadığı paylaşım antlaşması hangisidir?",
+                    options: ["Sevr Antlaşması", "Gümrü Antlaşması", "Lozan Antlaşması", "Ankara Antlaşması"],
+                    answer: 0,
+                    explanation: "10 Ağustos 1920'de imzalanan Sevr Antlaşması Türk milletinin bağımsızlığını yok saydığı için TBMM tarafından reddedilmiştir."
+                },
+                {
+                    category: "Doğu Cephesi",
+                    q: "Doğu Cephesi'ndeki savaşları bitiren ve Sevr Antlaşması'nın geçersizliğini kabul eden ilk devlet hangisidir?",
+                    options: ["Ermenistan", "Fransa", "İngiltere", "İtalya"],
+                    answer: 0,
+                    explanation: "Gümrü Antlaşması'nı imzalayan Ermenistan, TBMM'yi ve Misak-ı Milli'yi tanıyan ilk devlet olmuştur."
+                },
+                {
+                    category: "Güney Cephesi",
+                    q: "Urfa'nın Fransız işgalinden kurtarılmasında büyük rol oynayan ve 'Onikiler' grubunu örgütleyen kahramanımız kimdir?",
+                    options: ["Ali Saip Bey", "Sütçü İmam", "Şahin Bey", "Yörük Ali Efe"],
+                    answer: 0,
+                    explanation: "Yüzbaşı Ali Saip (Ursavaş) Bey, Urfa direnişini örgütleyerek şehrin kurtarılmasını sağlamıştır."
+                },
+                {
+                    category: "Güney Cephesi",
+                    q: "Güney Cephesi'ndeki savaşları resmen sona erdiren ve Fransa'nın işgal ettiği topraklardan çekilmesini sağlayan antlaşma hangisidir?",
+                    options: ["1921 Ankara Antlaşması", "Gümrü Antlaşması", "Kars Antlaşması", "Mudanya Ateşkesi"],
+                    answer: 0,
+                    explanation: "Sakarya Zaferi'nden sonra 20 Ekim 1921'de Fransa ile imzalanan Ankara Antlaşması ile Güney Cephesi kapanmıştır."
+                },
+                {
+                    category: "Batı Cephesi",
+                    q: "TBMM tarafından kurulan düzenli ordunun Batı Cephesi Komutanlığına kim atanmıştır?",
+                    options: ["İsmet İnönü", "Kazım Karabekir", "Ali Fuat Cebesoy", "Refet Bele"],
+                    answer: 0,
+                    explanation: "Gediz Taarruzu'nun ardından Batı Cephesi Komutanlığına Albay İsmet (İnönü) Bey atanmıştır."
+                },
+                {
+                    category: "I. İnönü Sonuçları",
+                    q: "I. İnönü Zaferi'nden sonra 20 Ocak 1921'de kabul edilen, yeni Türk Devleti'nin ilk anayasasının adı nedir?",
+                    options: ["Teşkilat-ı Esasiye", "Kanun-ı Esasi", "Medeni Kanun", "Takrir-i Sükun"],
+                    answer: 0,
+                    explanation: "1921 Anayasası olan Teşkilat-ı Esasiye, egemenliğin kayıtsız şartsız millete ait olduğunu ilan etmiştir."
+                },
+                {
+                    category: "Dış Politika",
+                    q: "I. İnönü Zaferi'nin ardından TBMM'yi resmen tanıyan ilk İslam ülkesi hangisidir?",
+                    options: ["Afganistan", "İran", "Mısır", "Pakistan"],
+                    answer: 0,
+                    explanation: "1 Mart 1921'de imzalanan Türk-Afgan Dostluk Antlaşması ile Afganistan, TBMM'yi tanıyan ilk Müslüman ülke olmuştur."
+                },
+                {
+                    category: "Dış Politika",
+                    q: "I. İnönü Savaşı sonrasında Sovyet Rusya ile imzalanan ve Doğu sınırımızın belirlenmesinde önemli rol oynayan antlaşma hangisidir?",
+                    options: ["Moskova Antlaşması", "Gümrü Antlaşması", "Lozan Antlaşması", "Mudanya Antlaşması"],
+                    answer: 0,
+                    explanation: "16 Mart 1921'de imzalanan Moskova Antlaşması ile Sovyet Rusya, TBMM'yi ve Misak-ı Milli'yi tanımıştır."
+                },
+                {
+                    category: "Diplomasi",
+                    q: "İtilaf Devletleri'nin I. İnönü Zaferi'nden sonra Sevr Antlaşması'nı biraz değiştirerek TBMM'ye kabul ettirmek amacıyla düzenledikleri konferans hangisidir?",
+                    options: ["Londra Konferansı", "Lozan Konferansı", "Paris Barış Konferansı", "San Remo Konferansı"],
+                    answer: 0,
+                    explanation: "TBMM, barış yanlısı olduğunu göstermek ve Misak-ı Milli'yi dünyaya duyurmak için Londra Konferansı'na katılmıştır."
+                },
+                {
+                    category: "İstiklal Marşı",
+                    q: "Mehmet Akif Ersoy, İstiklal Marşı'nı kime ithaf etmiştir (armağan etmiştir)?",
+                    options: ["Kahraman Ordumuza", "Türkiye Büyük Millet Meclisine", "Türk Gençliğine", "Şehit Annelerine"],
+                    answer: 0,
+                    explanation: "Mehmet Akif Ersoy, İstiklal Marşı'nın başına 'Kahraman Ordumuza' ithafını yazmış ve ödül parasını hayır kurumuna bağışlamıştır."
+                },
+                {
+                    category: "Savaşlar",
+                    q: "Düzenli ordunun Batı Cephesi'nde yenilgi aldığı ve ordunun Sakarya Nehri'nin doğusuna çekilmek zorunda kaldığı savaş hangisidir?",
+                    options: ["Kütahya-Eskişehir Savaşları", "I. İnönü Savaşı", "II. İnönü Savaşı", "Büyük Taarruz"],
+                    answer: 0,
+                    explanation: "Temmuz 1921'deki Kütahya-Eskişehir Savaşları'nda ordumuz daha fazla kayıp vermemek için Sakarya'nın doğusuna çekilmiştir."
+                },
+                {
+                    category: "Eğitim Kongresi",
+                    q: "Kütahya-Eskişehir Savaşları'nın en şiddetli günlerinde bile Mustafa Kemal Paşa'nın Ankara'da topladığı kongre hangisidir?",
+                    options: ["Maarif (Eğitim) Kongresi", "İzmir İktisat Kongresi", "Sivas Kongresi", "Sağlık Kongresi"],
+                    answer: 0,
+                    explanation: "Atatürk, savaş ortamında bile eğitime verdiği önemi göstermek için Maarif Kongresi'ni toplamıştır."
+                },
+                {
+                    category: "Başkomutanlık",
+                    q: "Kütahya-Eskişehir Savaşları sonrasında TBMM'nin tüm yetkilerini 3 aylığına Mustafa Kemal Paşa'ya devrettiği yasa hangisidir?",
+                    options: ["Başkomutanlık Yasası", "Hıyanet-i Vataniye Yasası", "Tekalif-i Milliye", "Takrir-i Sükun"],
+                    answer: 0,
+                    explanation: "5 Ağustos 1921'de çıkarılan Başkomutanlık Yasası ile Atatürk yeniden çok sevdiği askerlik mesleğine dönmüştür."
+                },
+                {
+                    category: "Sakarya Savaşı",
+                    q: "Mustafa Kemal Paşa'nın Sakarya Meydan Savaşı'nda verdiği ve savaş taktiğini kökten değiştiren tarihi emir hangisidir?",
+                    options: [
+                        "Hattı müdafaa yoktur, sathı müdafaa vardır. O satıh bütün vatandır.",
+                        "Ordular, ilk hedefiniz Akdeniz'dir. İleri!",
+                        "Ben size taarruzu değil, ölmeyi emrediyorum.",
+                        "Geldikleri gibi giderler."
+                    ],
+                    answer: 0,
+                    explanation: "Atatürk bu emriyle sadece bir çizgiyi değil, vatanın her karış toprağını savunma stratejisini uygulamıştır."
+                },
+                {
+                    category: "Tarihi Dönüm Noktası",
+                    q: "1683 II. Viyana Kuşatması'ndan beri devam eden Türk geri çekilişinin sona erdiği ve savunmadan taarruza geçtiğimiz savaş hangisidir?",
+                    options: ["Sakarya Meydan Savaşı", "I. İnönü Savaşı", "II. İnönü Savaşı", "Gümrü Savaşı"],
+                    answer: 0,
+                    explanation: "Sakarya Zaferi, Türk tarihinin yaklaşık 238 yıllık geri çekilişini durduran dönüm noktasıdır."
+                },
+                {
+                    category: "Antlaşmalar",
+                    q: "Sakarya Zaferi'nin ardından Kafkas Cumhuriyetleri (Azerbaycan, Ermenistan, Gürcistan) ile imzalanarak Doğu sınırımıza kesin şeklini veren antlaşma hangisidir?",
+                    options: ["Kars Antlaşması", "Gümrü Antlaşması", "Moskova Antlaşması", "Ankara Antlaşması"],
+                    answer: 0,
+                    explanation: "13 Ekim 1921'de imzalanan Kars Antlaşması ile Doğu sınırımız kesinlik kazanmıştır."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Kurtuluş Savaşı'nda müfrezesiyle birlikte bizzat cephede savaşan ve 'Üsteğmen' rütbesine kadar yükselen kadın kahramanımız kimdir?",
+                    options: ["Kara Fatma (Fatma Seher Erden)", "Halide Edip Adıvar", "Şerife Bacı", "Sabiha Gökçen"],
+                    answer: 0,
+                    explanation: "Kara Fatma, kurduğu birlikle Batı Cephesi'nde büyük kahramanlıklar göstermiş ve İstiklal Madalyası almıştır."
+                },
+                {
+                    category: "Kahramanlarımız",
+                    q: "Sultanahmet Mitingi'nde yaptığı coşkulu konuşmalarla halkı harekete geçiren ve cephede onbaşı rütbesiyle görev yapan yazarımız kimdir?",
+                    options: ["Halide Edip Adıvar", "Nene Hatun", "Şerife Bacı", "Afet İnan"],
+                    answer: 0,
+                    explanation: "Halide Edip Adıvar hem kalemiyle hem de cephedeki hizmetleriyle Milli Mücadele'ye büyük katkı sağlamıştır."
+                },
+                {
+                    category: "İstiklal Yolu",
+                    q: "İnebolu limanına gemilerle gelen silah ve cephanelerin kağnılarla Ankara'ya taşındığı tarihi güzergaha ne ad verilir?",
+                    options: ["İstiklal Yolu", "İpek Yolu", "Kral Yolu", "Baharat Yolu"],
+                    answer: 0,
+                    explanation: "İnebolu-Kastamonu-Çankırı-Ankara hattı, Kurtuluş Savaşı'nın lojistik damarı olan İstiklal Yolu'dur."
+                },
+                {
+                    category: "Büyük Taarruz",
+                    q: "Büyük Taarruz hangi tarihte ve hangi şehrimizden (Kocatepe'den) başlatılmıştır?",
+                    options: ["26 Ağustos 1922 - Afyonkarahisar", "19 Mayıs 1919 - Samsun", "23 Nisan 1920 - Ankara", "9 Eylül 1922 - İzmir"],
+                    answer: 0,
+                    explanation: "Mustafa Kemal Paşa, 26 Ağustos 1922 sabahı Afyon Kocatepe'den Büyük Taarruz'u başlatmıştır."
+                },
+                {
+                    category: "Komutanlarımız",
+                    q: "Büyük Taarruz zaferindeki üstün hizmetlerinden dolayı Mustafa Kemal Paşa'dan sonra 'Mareşal' rütbesi verilen ikinci ve son komutanımız kimdir?",
+                    options: ["Fevzi Çakmak", "İsmet İnönü", "Kazım Karabekir", "Ali Fuat Cebesoy"],
+                    answer: 0,
+                    explanation: "Genelkurmay Başkanı Fevzi Çakmak'a Büyük Taarruz zaferinin ardından Mareşallik rütbesi verilmiştir."
+                },
+                {
+                    category: "Mudanya Ateşkesi",
+                    q: "Mudanya Ateşkes Antlaşması'nda TBMM'yi başdelege olarak hangi komutanımız temsil etmiştir?",
+                    options: ["İsmet İnönü", "Fevzi Çakmak", "Kazım Karabekir", "Refet Bele"],
+                    answer: 0,
+                    explanation: "Batı Cephesi Komutanı İsmet İnönü, Mudanya'daki diplomatik başarısı nedeniyle Lozan'a da başdelege olarak gönderilmiştir."
+                },
+                {
+                    category: "Saltanatın Kaldırılması",
+                    q: "Lozan Barış Görüşmeleri'ne İtilaf Devletleri'nin hem İstanbul Hükümeti'ni hem de TBMM'yi birlikte çağırması üzerine TBMM 1 Kasım 1922'de hangi kararı almıştır?",
+                    options: ["Saltanatın Kaldırılması", "Cumhuriyetin İlanı", "Halifeliğin Kaldırılması", "Ankara'nın Başkent Olması"],
+                    answer: 0,
+                    explanation: "İtilaf Devletleri'nin ikilik çıkarma planını bozmak için 1 Kasım 1922'de Saltanat kaldırılmıştır."
+                },
+                {
+                    category: "Lozan Antlaşması",
+                    q: "Lozan Barış Antlaşması ile kaldırılan ve Osmanlı'nın ekonomisini yabancı devletlere bağımlı hale getiren ayrıcalıklara ne ad verilir?",
+                    options: ["Kapitülasyonlar", "Düyun-u Umumiye", "Tekalif-i Milliye", "Aşar Vergisi"],
+                    answer: 0,
+                    explanation: "Lozan'da kapitülasyonların tamamen kaldırılmasıyla tam ekonomik bağımsızlık sağlanmıştır."
+                },
+                {
+                    category: "Cumhuriyet",
+                    q: "29 Ekim 1923'te Cumhuriyet'in ilan edilmesiyle birlikte Türkiye Cumhuriyeti'nin ilk Başbakanı kim olmuştur?",
+                    options: ["İsmet İnönü", "Fevzi Çakmak", "Celal Bayar", "Adnan Menderes"],
+                    answer: 0,
+                    explanation: "Mustafa Kemal Atatürk Cumhurbaşkanı seçilirken, İsmet İnönü ilk Başbakan olarak görevlendirilmiştir."
+                },
+                {
+                    category: "Atatürk'ün Sözü",
+                    q: "Mustafa Kemal Atatürk'ün 'Benim naçiz vücudum elbet bir gün toprak olacaktır, fakat Türkiye Cumhuriyeti ilelebet payidar kalacaktır.' sözü neyi vurgulamaktadır?",
+                    options: ["Cumhuriyetin sonsuza dek yaşayacağını", "Savaşların yeniden başlayacağını", "Başkentin değişeceğini", "Yeni sınırlar çizileceğini"],
+                    answer: 0,
+                    explanation: "Atatürk bu sözüyle kurduğu Cumhuriyet'in Türk gençliği ve milleti sayesinde sonsuza kadar yaşayacağına olan inancını ifade etmiştir."
+                }
+            ]
+        };
+
+        // Uygulama Durum Değişkenleri (State)
+        let selectedDifficulty = 'normal';
+        let activeQuestions = [];
+        let selectedMinutes = 25;
+        let timeLeftSeconds = 0;
+        let timerInterval = null;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let correctCount = 0;
+        let wrongCount = 0;
+        let userAnswers = [];
+        let isAnswered = false;
+
+        // Zorluk Seçimi Fonksiyonu
+        function selectDifficulty(diff, btnElement) {
+            selectedDifficulty = diff;
+            
+            document.querySelectorAll('.diff-btn').forEach(btn => {
+                btn.classList.remove('diff-easy-active', 'diff-normal-active', 'diff-hard-active');
+            });
+
+            if (diff === 'easy') {
+                btnElement.classList.add('diff-easy-active');
+            } else if (diff === 'normal') {
+                btnElement.classList.add('diff-normal-active');
+            } else if (diff === 'hard') {
+                btnElement.classList.add('diff-hard-active');
+            }
+        }
+
+        // Süre Seçimi Fonksiyonu
+        function selectTime(minutes, btnElement) {
+            selectedMinutes = minutes;
+            document.querySelectorAll('.time-btn').forEach(btn => {
+                btn.classList.remove('time-active');
+            });
+            btnElement.classList.add('time-active');
+        }
+
+        // Testi Başlat
+        function startQuiz() {
+            activeQuestions = questionBank[selectedDifficulty];
+            currentQuestionIndex = 0;
+            score = 0;
+            correctCount = 0;
+            wrongCount = 0;
+            userAnswers = new Array(activeQuestions.length).fill(null);
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            document.getElementById('total-q-num').textContent = activeQuestions.length;
+
+            // Zorluk Rozetini Ayarla
+            const diffBadge = document.getElementById('diff-badge');
+            diffBadge.className = "info-badge";
+            if (selectedDifficulty === 'easy') {
+                diffBadge.textContent = "Kolay Mod";
+                diffBadge.classList.add('pill-emerald');
+            } else if (selectedDifficulty === 'normal') {
+                diffBadge.textContent = "Normal Mod";
+                diffBadge.classList.add('pill-red');
+            } else {
+                diffBadge.textContent = "Zor Mod";
+                diffBadge.classList.add('pill-purple');
+            }
+
+            // Zamanlayıcıyı ayarla
+            clearInterval(timerInterval);
+            const timerDisplay = document.getElementById('timer-display');
+            const timerIcon = document.getElementById('timer-icon');
+            const timerBox = document.getElementById('timer-box');
+            timerBox.classList.remove('timer-danger');
+
+            if (selectedMinutes === 0) {
+                timerDisplay.textContent = "Süresiz";
+                timerIcon.textContent = "∞";
+            } else {
+                timeLeftSeconds = selectedMinutes * 60;
+                timerIcon.textContent = "⏳";
+                updateTimerDisplay();
+                timerInterval = setInterval(() => {
+                    timeLeftSeconds--;
+                    updateTimerDisplay();
+                    if (timeLeftSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        finishQuiz();
+                    }
+                }, 1000);
+            }
+
+            loadQuestion();
+        }
+
+        // Süre Göstergesini Güncelle
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeftSeconds / 60);
+            const secs = timeLeftSeconds % 60;
+            const display = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            const timerEl = document.getElementById('timer-display');
+            const timerBox = document.getElementById('timer-box');
+            timerEl.textContent = display;
+
+            if (timeLeftSeconds <= 60) {
+                timerBox.classList.add('timer-danger');
+            } else {
+                timerBox.classList.remove('timer-danger');
+            }
+        }
+
+        // Soruyu Ekrana Yükle
+        function loadQuestion() {
+            isAnswered = false;
+            const currentQ = activeQuestions[currentQuestionIndex];
+
+            document.getElementById('current-q-num').textContent = currentQuestionIndex + 1;
+            document.getElementById('category-badge').textContent = currentQ.category;
+            const progressPercent = ((currentQuestionIndex + 1) / activeQuestions.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+            document.getElementById('question-text').textContent = `${currentQuestionIndex + 1}. ${currentQ.q}`;
+
+            // Zor Mod İpucu Butonları ve Kutusunu Ayarla
+            const hintContainer = document.getElementById('hint-buttons-container');
+            const hint50Btn = document.getElementById('hint-50-btn');
+            const hintLetterBtn = document.getElementById('hint-letter-btn');
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.add('hidden');
+
+            if (selectedDifficulty === 'hard') {
+                hintContainer.classList.remove('hidden');
+                [hint50Btn, hintLetterBtn].forEach(btn => {
+                    btn.disabled = false;
+                    btn.classList.remove('hint-disabled');
+                });
+            } else {
+                hintContainer.classList.add('hidden');
+            }
+
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "btn-next";
+            nextBtn.innerHTML = currentQuestionIndex === activeQuestions.length - 1 
+                ? '<span>Testi Tamamla</span> <span>✔</span>' 
+                : '<span>Sonraki Soru</span> <span>➡</span>';
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            currentQ.options.forEach((optText, index) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.onclick = () => selectAnswer(index);
+
+                btn.innerHTML = `
+                    <span class="letter-badge">${letters[index]}</span>
+                    <span>${optText}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // İpucu Butonlarını Kilitle
+        function disableAllHints() {
+            const hint50Btn = document.getElementById('hint-50-btn');
+            const hintLetterBtn = document.getElementById('hint-letter-btn');
+            [hint50Btn, hintLetterBtn].forEach(btn => {
+                if (btn) {
+                    btn.disabled = true;
+                    btn.classList.add('hint-disabled');
+                }
+            });
+        }
+
+        // 1. İpucu Türü: 2 Yanlış Şık Eleme
+        function useFiftyFiftyHint() {
+            if (selectedDifficulty !== 'hard' || isAnswered) return;
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const wrongIndices = [];
+            
+            currentQ.options.forEach((_, idx) => {
+                if (idx !== currentQ.answer) {
+                    wrongIndices.push(idx);
+                }
+            });
+
+            wrongIndices.sort(() => Math.random() - 0.5);
+            const toEliminate = wrongIndices.slice(0, 2);
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            toEliminate.forEach(idx => {
+                const btn = allButtons[idx];
+                btn.disabled = true;
+                btn.classList.add('opt-eliminated');
+            });
+
+            const hintBox = document.getElementById('hint-box');
+            const hintText = document.getElementById('hint-text');
+            hintBox.className = "hint-alert hint-alert-amber";
+            hintText.textContent = "İpucu (2 Şık Ele): İki yanlış şık elendi! Kalan 2 şıktan birini seçebilirsin.";
+            hintBox.classList.remove('hidden');
+
+            disableAllHints();
+        }
+
+        // 2. İpucu Türü: Doğru Cevabın İlk Harfini Gösterme
+        function useFirstLetterHint() {
+            if (selectedDifficulty !== 'hard' || isAnswered) return;
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const correctOptionText = currentQ.options[currentQ.answer].trim();
+            const firstChar = correctOptionText.charAt(0).toLocaleUpperCase('tr-TR');
+
+            const hintBox = document.getElementById('hint-box');
+            const hintText = document.getElementById('hint-text');
+            hintBox.className = "hint-alert hint-alert-purple";
+            hintText.textContent = `İpucu (İlk Harf): Doğru cevabın metni "${firstChar}" harfi/karakteri ile başlıyor!`;
+            hintBox.classList.remove('hidden');
+
+            disableAllHints();
+        }
+
+        // Cevap Seçildiğinde
+        function selectAnswer(selectedIndex) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            disableAllHints();
+
+            const currentQ = activeQuestions[currentQuestionIndex];
+            const isCorrect = selectedIndex === currentQ.answer;
+            userAnswers[currentQuestionIndex] = selectedIndex;
+
+            const allButtons = document.querySelectorAll('.option-btn');
+            allButtons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('opt-eliminated');
+
+                if (idx === currentQ.answer) {
+                    btn.classList.add('opt-correct');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.add('opt-wrong');
+                } else {
+                    btn.classList.add('opt-dimmed');
+                }
+            });
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackIcon = document.getElementById('feedback-icon');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackDesc = document.getElementById('feedback-desc');
+
+            feedbackBox.classList.remove('hidden', 'feedback-correct', 'feedback-wrong');
+
+            if (isCorrect) {
+                correctCount++;
+                score = Math.round((correctCount / activeQuestions.length) * 100);
+                feedbackBox.classList.add('feedback-correct');
+                feedbackIcon.textContent = "✅";
+                feedbackTitle.textContent = "Harika! Doğru Cevap 🎉";
+            } else {
+                wrongCount++;
+                feedbackBox.classList.add('feedback-wrong');
+                feedbackIcon.textContent = "❌";
+                feedbackTitle.textContent = "Üzgünüm, Yanlış Cevap! 💡";
+            }
+            feedbackDesc.textContent = currentQ.explanation;
+
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "btn-next btn-next-active";
+        }
+
+        // Sonraki Soruya Geç
+        function nextQuestion() {
+            if (currentQuestionIndex < activeQuestions.length - 1) {
+                currentQuestionIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        // Erken Bitirme Onay Modalı
+        function confirmFinishEarly() {
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        // Testi Bitir ve Sonuçları Göster
+        function finishQuiz() {
+            closeModal();
+            clearInterval(timerInterval);
+
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const emptyCount = activeQuestions.length - (correctCount + wrongCount);
+            score = Math.round((correctCount / activeQuestions.length) * 100);
+
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('correct-val').textContent = correctCount;
+            document.getElementById('wrong-val').textContent = wrongCount;
+            document.getElementById('empty-val').textContent = emptyCount;
+
+            const titleEl = document.getElementById('result-title');
+            const subEl = document.getElementById('result-subtitle');
+            const badgeEl = document.getElementById('result-badge');
+
+            if (score >= 85) {
+                titleEl.textContent = "Muhteşemsin! Tam Bir Tarih Ustasısın! 🏆";
+                subEl.textContent = "Milli Mücadele kahramanlarımız seninle gurur duyardı!";
+                badgeEl.className = "result-trophy trophy-gold";
+                badgeEl.textContent = "🏆";
+            } else if (score >= 60) {
+                titleEl.textContent = "Tebrikler, Çok İyi Gidiyorsun! 👏";
+                subEl.textContent = "Konuların çoğuna hakimsin, ufak tekrarlarla 100 alabilirsin.";
+                badgeEl.className = "result-trophy trophy-green";
+                badgeEl.textContent = "🥇";
+            } else {
+                titleEl.textContent = "Güzel Deneme, Pes Etmek Yok! 💪";
+                subEl.textContent = "Aşağıdaki açıklamaları okuyarak eksiklerini hemen tamamlayabilirsin.";
+                badgeEl.className = "result-trophy trophy-blue";
+                badgeEl.textContent = "📖";
+            }
+
+            const reviewSection = document.getElementById('review-section');
+            const reviewList = document.getElementById('review-list');
+            reviewList.innerHTML = '';
+
+            let hasMistakes = false;
+            activeQuestions.forEach((q, idx) => {
+                const userAns = userAnswers[idx];
+                if (userAns !== q.answer) {
+                    hasMistakes = true;
+                    const userChoiceText = userAns === null ? "Boş Bırakıldı" : q.options[userAns];
+                    const correctChoiceText = q.options[q.answer];
+
+                    const item = document.createElement('div');
+                    item.className = "review-item";
+                    item.innerHTML = `
+                        <p style="font-weight: 800; color: #1e293b; margin-bottom: 0.25rem;">${idx + 1}. ${q.q}</p>
+                        <p style="color: #dc2626; font-size: 0.85rem; font-weight: 700;">✖ Senin Cevabın: ${userChoiceText}</p>
+                        <p style="color: #059669; font-size: 0.85rem; font-weight: 800;">✔ Doğru Cevap: ${correctChoiceText}</p>
+                    `;
+                    reviewList.appendChild(item);
+                }
+            });
+
+            if (hasMistakes) {
+                reviewSection.classList.remove('hidden');
+            } else {
+                reviewSection.classList.add('hidden');
+            }
+        }
+
+        // Başlangıç Ekranına Dön
+        function resetQuiz() {
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
